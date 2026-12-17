@@ -4,7 +4,8 @@
 //   choice — pick one option. `correct` is the index of the right one in `options`.
 //            `why` (optional, per option) explains a wrong pick. `explain` shows after the right pick.
 //            `visual` shows a picture; `after` changes the picture once answered right.
-//   goal   — move a slider until the picture hits `target`. Then `explain` shows.
+//   goal   — set a slider, then press Check. Right if the picture hits `target`; then `explain` shows.
+//            Add `hide: ['amps']` to the visual to show "?" until Check (make them work it out).
 //   recap  — a summary table and a Finish button.
 //
 // Visual 'flow-loop' state: volts (pump push), ohms (narrow pipe), and which sliders are unlocked.
@@ -28,7 +29,7 @@ export const section = {
     },
     {
       type: 'goal',
-      prompt: 'Your turn. Drag the **Push** slider until the flow reads **3 amps**.',
+      prompt: 'Your turn. Set the **Push** so the flow is **3 amps**. Then press Check.',
       visual: { kind: 'flow-loop', volts: 1, ohms: 2, unlock: ['volts'] },
       target: { amps: 3 },
       explain: 'The flow in a wire is called **current**. It is measured in **amps (A)**. More volts gave you more amps.',
@@ -59,7 +60,7 @@ export const section = {
     },
     {
       type: 'goal',
-      prompt: 'The push is set to **12 volts**. Drag the **Narrow pipe** slider until the flow reads **4 amps**.',
+      prompt: 'The push is **12 volts**. Set the **Narrow pipe** so the flow is **4 amps**. Then press Check.',
       visual: { kind: 'flow-loop', volts: 12, ohms: 1, unlock: ['ohms'] },
       target: { amps: 4 },
       explain: 'More resistance, less current. You needed 3 ohms to slow 12 volts down to 4 amps.',

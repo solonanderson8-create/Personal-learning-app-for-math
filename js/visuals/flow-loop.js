@@ -32,6 +32,8 @@ function el(name, attrs = {}, parent) {
 export function mount(host, initial, onChange = () => {}) {
   const state = { volts: initial.volts, ohms: initial.ohms };
   const unlock = new Set(initial.unlock || []);
+  // `hide: ['amps']` shows "?" instead of a number, so the owner must work it out first.
+  const hidden = new Set(initial.hide || []);
 
   const wrap = document.createElement('div');
   wrap.className = 'visual flow-loop';
@@ -99,9 +101,9 @@ export function mount(host, initial, onChange = () => {}) {
 
   function draw() {
     const { volts, ohms, amps } = get();
-    rows.volts.textContent = `${fmt(volts)} V`;
-    rows.ohms.textContent = `${fmt(ohms)} Ω`;
-    rows.amps.textContent = `${fmt(amps)} A`;
+    rows.volts.textContent = hidden.has('volts') ? '?' : `${fmt(volts)} V`;
+    rows.ohms.textContent = hidden.has('ohms') ? '?' : `${fmt(ohms)} Ω`;
+    rows.amps.textContent = hidden.has('amps') ? '?' : `${fmt(amps)} A`;
     // More ohms = narrower opening. The water channel is 36px wide (502..538).
     const opening = 36 / ohms; // 1 ohm: fully open; 6 ohms: 6px
     const squeeze = (36 - opening) / 2;
@@ -153,6 +155,7 @@ export function mount(host, initial, onChange = () => {}) {
     set,
     get,
     focus: () => Object.values(sliders)[0]?.focus(),
+    reveal: () => { hidden.clear(); draw(); },
     destroy: () => cancelAnimationFrame(frame),
   };
 }

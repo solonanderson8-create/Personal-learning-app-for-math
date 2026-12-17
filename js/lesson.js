@@ -34,7 +34,10 @@ export function playSection(host, meta, section, { onExit }) {
   function onKey(e) {
     if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
     const next = page.querySelector('.continue');
-    if (e.key === 'Enter' && next && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); next.click(); return; }
+    if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
+      const button = next || page.querySelector('.check:not(:disabled)');
+      if (button) { e.preventDefault(); button.click(); return; }
+    }
     const n = Number(e.key);
     if (n >= 1 && n <= 9) page.querySelector(`.option[data-key="${n}"]:not(:disabled)`)?.click();
   }
@@ -73,7 +76,11 @@ export function playSection(host, meta, section, { onExit }) {
 
     if (screen.visual) {
       const v = visuals[screen.visual.kind];
-      picture = v.mount(page.querySelector('.visual-host'), screen.visual, (state) => screen.type === 'goal' && checkGoal(screen, state));
+      // Moving a slider clears an old "not yet" message, so it can't be mistaken for the new answer.
+      picture = v.mount(page.querySelector('.visual-host'), screen.visual, () => {
+        const fb = page.querySelector('.feedback');
+        if (fb.classList.contains('bad')) { fb.className = 'feedback'; fb.innerHTML = ''; }
+      });
     }
 
     if (screen.type === 'choice') renderChoice(screen);
@@ -128,18 +135,34 @@ export function playSection(host, meta, section, { onExit }) {
     area.querySelector('.option')?.focus({ preventScroll: true });
   }
 
-  let goalDone = false;
-  function checkGoal(screen, state) {
-    if (goalDone) return;
-    const hit = Object.entries(screen.target).every(([k, v]) => Math.abs(state[k] - v) < 1e-9);
-    if (!hit) return;
-    goalDone = true;
-    page.querySelectorAll('.visual input[type=range]').forEach((s) => { s.disabled = true; });
-    showExplain(screen, 'You did it!');
+  // Slider screens: you set the slider, then press Check. Nothing finishes by itself.
+  function renderGoal(screen) {
+    const area = page.querySelector('.answer-area');
+    area.innerHTML = '<button type="button" class="big check">Check my answer</button>';
+    area.querySelector('.check').addEventListener('click', () => checkGoal(screen));
+    picture?.focus();
   }
 
-  function renderGoal() {
-    goalDone = false;
+  function checkGoal(screen) {
+    const state = picture.get();
+    picture.reveal?.(); // a hidden number is shown once you commit to an answer
+    const hit = Object.entries(screen.target).every(([k, v]) => Math.abs(state[k] - v) < 1e-9);
+    const fb = page.querySelector('.feedback');
+    if (hit) {
+      page.querySelectorAll('.visual input[type=range]').forEach((s) => { s.disabled = true; });
+      page.querySelector('.check').disabled = true;
+      showExplain(screen, 'You did it!');
+      return;
+    }
+    // Say which way to go, without giving the answer away.
+    const [key, want] = Object.entries(screen.target)[0];
+    const have = Math.round(state[key] * 10) / 10;
+    const unit = { amps: 'amps', volts: 'volts', ohms: 'ohms' }[key] || '';
+    const word = { amps: 'flow', volts: 'push', ohms: 'narrowing' }[key] || key;
+    const msg = `You have ${have} ${unit}. The goal is ${want} ${unit}: you need ${have < want ? 'more' : 'less'} ${word}.`;
+    fb.className = 'feedback bad';
+    fb.innerHTML = `<p class="verdict"><span aria-hidden="true">✗</span> Not yet.</p><p>${esc(msg)}</p><p class="small">Move the slider and check again.</p>`;
+    speakText = () => `Not yet. ${msg} Move the slider and check again.`;
     picture?.focus();
   }
 

@@ -46,6 +46,7 @@ for (const meta of allSections().filter((s) => s.load)) {
       if (sc.type !== 'recap') assert.ok(sc.explain?.trim(), `${where}: explain`);
       if (sc.visual) {
         assert.ok(VISUAL_KINDS.includes(sc.visual.kind), `${where}: visual kind`);
+        for (const h of sc.visual.hide || []) assert.ok(['volts', 'ohms', 'amps'].includes(h), `${where}: hide`);
         for (const key of ['volts', 'ohms']) {
           const { min, max } = RANGES[key];
           assert.ok(sc.visual[key] >= min && sc.visual[key] <= max, `${where}: ${key} in range`);
