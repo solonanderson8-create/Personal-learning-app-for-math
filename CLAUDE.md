@@ -20,9 +20,9 @@ Read this file and PLAN.md at the start of every session. Update PLAN.md at the 
 Become an electrician in the USA. Get ready for an apprenticeship and trade school,
 starting from the underlying principles (how and why electricity works).
 - Owner has not started on the trade yet. Work type not chosen: start broad (residential first).
-- Code book: NEC. The owner's state is NOT known yet — ask before Chapter 7 (it decides the NEC edition).
+- Code book: NEC. The owner's state is NOT known yet — ask before Chapter 13 (it decides the NEC edition).
 - Math is no longer its own subject: teach the math a lesson needs inside that lesson
-  (Ohm's law, fractions, units). Apprenticeship aptitude test prep (math + reading) is Chapter 8.
+  (Ohm's law, fractions, units). Apprenticeship aptitude test prep (math + reading) is Chapter 14.
 - Later (don't build yet, don't block): more trade topics (commercial, motors, 3-phase,
   conduit bending, load calcs), spelling, reading, vision model for handwritten work.
   Subjects and chapters are data; no code assumes one subject.
@@ -63,6 +63,9 @@ Build one chapter at a time. Each chapter is split into sections.
 - Very little reading. Short sentences. Read-aloud on all text.
 
 ## Flashcards + mastery
+- Chapter test (owner, Dec 2026): 3 cards per section, 100% to pass, one second-chance card
+  per miss; a double miss stops it and sends that section back to practice. The next chapter
+  stays locked until the test is passed.
 - Finishing a section adds its cards to the deck. Cards are data built from the sections.
 - Card types: word → meaning (pick), meaning → word (type), picture → name (tap the part),
   numbers (generated small problems), predict (what happens when…).
@@ -133,4 +136,7 @@ Build one chapter at a time. Each chapter is split into sections.
 - `content/electrician/course.js` chapters → sections; each ready section is a file in `chN/`
   with `screens` (types: choice, goal, recap — documented at the top of the sample section).
 - `plumbing.html` = the Stage 1 test page.
+- Cards: each section's `cards` (pick/type/number, documented in `js/cards.js`).
+  `js/settings.js` all tunable numbers · `js/mastery.js` pure mastery rules · `js/planner.js` what Start does ·
+  `js/store.js` skills/tests/log/reports (local + outbox) · `js/cardplayer.js` practice/review/test screens.
 - `tests/*.test.js` run with `npm test` (node's built-in test runner).

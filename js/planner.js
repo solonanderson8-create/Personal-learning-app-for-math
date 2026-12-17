@@ -1,0 +1,47 @@
+// Decides what the big Start button does next. Pure: give it the state, it returns a plan.
+//
+// Order: due reviews (capped per visit) → sections that need practice → chapter test →
+// next new lesson (only in unlocked chapters) → all caught up.
+
+import { SETTINGS } from './settings.js';
+import { isDue } from './mastery.js';
+
+const passedOrBetter = (s) => s && (s.status === 'passed' || s.status === 'mastered');
+
+// A chapter is unlocked when every earlier chapter that has lessons has had its test passed.
+export function unlockedChapters(chapters, tests) {
+  const open = new Set();
+  for (const ch of chapters) {
+    open.add(ch.id);
+    const hasLessons = ch.sections.some((s) => s.load);
+    if (hasLessons && !tests[ch.id]?.passed) break;
+  }
+  return open;
+}
+
+// Ready for the chapter test: every ready section passed or mastered, and the test not yet passed.
+export function testReady(chapter, skills, tests) {
+  const ready = chapter.sections.filter((s) => s.load);
+  return ready.length > 0 && !tests[chapter.id]?.passed && ready.every((s) => passedOrBetter(skills[s.id]));
+}
+
+export function nextStep({ chapters, progress, skills, tests, day, reviewsThisVisit = 0 }) {
+  const open = unlockedChapters(chapters, tests);
+  const sections = chapters.flatMap((ch) => ch.sections.filter((s) => s.load).map((s) => ({ ...s, chapterId: ch.id })));
+
+  const due = sections.filter((s) => isDue(skills[s.id], day));
+  const room = SETTINGS.reviewCapPerSession - reviewsThisVisit;
+  if (due.length && room > 0) return { kind: 'review', skills: due.slice(0, room).map((s) => s.id) };
+
+  // A finished lesson with no skill yet counts as 'learning' (needs practice).
+  const needsPractice = sections.find((s) => progress[s.id]?.done && (!skills[s.id] || skills[s.id].status === 'learning'));
+  if (needsPractice) return { kind: 'practice', skill: needsPractice.id };
+
+  const testChapter = chapters.find((ch) => open.has(ch.id) && testReady(ch, skills, tests));
+  if (testChapter) return { kind: 'test', chapter: testChapter.id };
+
+  const lesson = sections.find((s) => open.has(s.chapterId) && !progress[s.id]?.done);
+  if (lesson) return { kind: 'lesson', section: lesson.id };
+
+  return { kind: 'done' };
+}

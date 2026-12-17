@@ -99,3 +99,32 @@ for (const meta of allSections().filter((s) => s.load)) {
     });
   });
 }
+
+// --- Flashcard decks ---------------------------------------------------------
+import { SETTINGS } from '../js/settings.js';
+
+test('every ready section has a valid flashcard deck', async () => {
+  const seen = new Set();
+  for (const meta of allSections().filter((s) => s.load)) {
+    const { section } = await meta.load();
+    const cards = section.cards || [];
+    assert.ok(cards.length >= SETTINGS.testCardsPerSection + 1, `${meta.id}: needs more cards (test + second chance)`);
+    for (const c of cards) {
+      assert.ok(c.id.startsWith(`${meta.id}.`), `${c.id}: id must start with "${meta.id}."`);
+      assert.ok(!seen.has(c.id), `${c.id}: duplicate id`);
+      seen.add(c.id);
+      if (c.type === 'pick') {
+        assert.equal(c.options.length, 4, `${c.id}: use 4 options`);
+        assert.equal(new Set(c.options).size, 4, `${c.id}: options repeat`);
+        assert.ok(Number.isInteger(c.correct) && c.options[c.correct], `${c.id}: bad correct index`);
+        assert.ok(c.prompt, `${c.id}: no prompt`);
+      } else if (c.type === 'type') {
+        assert.ok(c.answer && c.prompt, `${c.id}: needs prompt + answer`);
+      } else if (c.type === 'number') {
+        assert.ok(generators[c.gen], `${c.id}: unknown generator ${c.gen}`);
+      } else {
+        assert.fail(`${c.id}: unknown card type ${c.type}`);
+      }
+    }
+  }
+});

@@ -94,4 +94,15 @@ export const section = {
       note: 'Copper has one loose outer electron. That one electron is why copper makes great wire.',
     },
   ],
+  cards: [
+    { id: 'atoms.electron-charge', type: 'pick', prompt: 'What charge does an **electron** have?', options: ['Negative (−)', 'Positive (+)', 'No charge', 'It keeps changing'], correct: 0 },
+    { id: 'atoms.proton-charge', type: 'pick', prompt: 'What charge does a **proton** have?', options: ['Positive (+)', 'Negative (−)', 'No charge', 'It keeps changing'], correct: 0 },
+    { id: 'atoms.nucleus-word', type: 'type', prompt: 'The middle of an atom is called the…', answer: 'nucleus' },
+    { id: 'atoms.opposites', type: 'pick', prompt: 'A **+** charge and a **−** charge will…', options: ['Pull together', 'Push apart', 'Do nothing', 'Swap places'], correct: 0 },
+    { id: 'atoms.copper', type: 'pick', prompt: 'Why is copper good for wire?', options: ['Its outer electron is loose and can move', 'It is heavy', 'It is shiny', 'It has no electrons'], correct: 0, explain: 'Copper’s single outer electron is held loosely, so it can hop along.' },
+    { id: 'atoms.drift', type: 'pick', prompt: 'In a house wire, each electron moves about…', options: ['Less than a millimeter a second', 'As fast as a car', 'At the speed of light', 'Not at all'], correct: 0 },
+    { id: 'atoms.instant', type: 'pick', prompt: 'Electrons crawl. Why does a light come on instantly?', options: ['The wire is already full of electrons', 'Electrons are really very fast', 'The bulb stores light', 'The switch makes new electrons'], correct: 0, explain: 'Like a tube full of marbles: push one in, one pops out the far end at once.' },
+    { id: 'atoms.current-word', type: 'type', prompt: 'Electrons moving along a wire are called…', answer: 'current' },
+    { id: 'atoms.direction', type: 'pick', prompt: 'Electrons flow out of which end of a battery?', options: ['The − end', 'The + end', 'Both ends', 'Neither end'], correct: 0, explain: 'Electrons go − to +. Books often draw “conventional current” + to −; the math is the same.' },
+  ],
 };

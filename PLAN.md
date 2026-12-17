@@ -33,7 +33,7 @@ Owner confirmed all five on iPad, sync iPad ↔ iPhone works (Dec 2026).
    + optional `hide: ['amps']` readout. Use `hide` in the Ohm's law section.
 Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 
-## Stage 2b — Rest of Chapter 1 ✅ built (v0.4.0, waiting for the owner to try it)
+## Stage 2b — Rest of Chapter 1 ✅ (v0.4.0, owner: "Everything works")
 ✅ Owner chose to finish Chapter 1 before flashcards, and approved a 14-chapter list (see CLAUDE.md).
 ✅ Sections: Atoms and electrons · Conductors and insulators · (Voltage, current, resistance) ·
    Power: watts · Ohm's law. Start button now begins with Atoms.
@@ -43,10 +43,20 @@ Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 ✅ Generators `js/generators/electric.js` (Ohm's law ×3, watts, amps-from-watts) + `checkNumber`
    (unit optional; wrong unit or misspelled unit = wrong). 500-problem tests per generator.
 
-## Stage 3 — Flashcards + mastery ⬜
-Cards from finished sections, answer checking (exact spelling, numbers with units),
-attempt log grouped by month, spaced reviews (1/3/7 days), second-chance rule,
-Start button (due cards first, ≤ 1/3), settings file, backup download, "looks wrong" button.
+## Stage 3 — Flashcards + chapter test ✅ built (v0.5.0, waiting for the owner to try it)
+✅ Every Ch1 section has a deck (8–9 cards: pick / type / number) in its section file.
+✅ Finish a lesson → practice until 3 in a row → passed → reviews at 1, 3, 7, 14… days.
+   Review miss → second card; two misses → back to practice. Mastered = 3 good reviews.
+✅ Chapter test (owner's rules): 3 cards per section, 100% to pass, one second-chance card
+   per miss, a double miss stops the test and sends that section back to practice.
+   The next chapter stays locked until the test is passed.
+✅ Start picks: due reviews (≤ 5 per visit) → practice → chapter test → next lesson.
+✅ Home: section status (needs practice / passed + review date / mastered), test row,
+   today / this week counts, Download backup, "⚑ This looks wrong" on every card.
+✅ Files: settings, mastery, planner, cards, store, cardplayer. 36 tests.
+⬜ Later: picture → name cards and "predict" cards (need visuals on cards).
+⬜ Reports are saved to the owner's cloud + backup file; Claude can't read Firestore, so the
+   owner must tell Claude or send the backup.
 
 ## Stage 4 — (merged into Stage 2b) ✅
 

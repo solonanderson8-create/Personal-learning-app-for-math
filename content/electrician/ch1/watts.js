@@ -82,4 +82,14 @@ export const section = {
       note: 'Kilo means 1,000: 1 kilowatt = 1,000 watts.',
     },
   ],
+  cards: [
+    { id: 'watts.unit-word', type: 'type', prompt: 'Power is measured in…', answer: 'watts', accept: ['watt'] },
+    { id: 'watts.rule', type: 'pick', prompt: 'Which rule gives power?', options: ['watts = volts × amps', 'watts = volts ÷ amps', 'watts = volts + amps', 'watts = amps ÷ volts'], correct: 0 },
+    { id: 'watts.find-watts', type: 'number', gen: 'watts-from-amps' },
+    { id: 'watts.find-amps', type: 'number', gen: 'amps-from-watts' },
+    { id: 'watts.bill', type: 'pick', prompt: 'Your electric bill counts…', options: ['Kilowatt-hours', 'Volts', 'Amps', 'Ohms'], correct: 0 },
+    { id: 'watts.kilo', type: 'pick', prompt: '1 kilowatt is…', options: ['1,000 watts', '100 watts', '10 watts', '1,000,000 watts'], correct: 0 },
+    { id: 'watts.brighter', type: 'pick', prompt: 'More volts through the same bulb. The bulb…', options: ['Gets brighter', 'Gets dimmer', 'Stays the same', 'Turns off'], correct: 0 },
+    { id: 'watts.circuit', type: 'pick', prompt: 'A 15-amp circuit at 120 volts can carry about…', options: ['1,800 watts', '135 watts', '8 watts', '105 watts'], correct: 0, explain: '120 × 15 = 1,800 watts.' },
+  ],
 };

@@ -127,4 +127,15 @@ export const section = {
       note: 'The water picture is not perfect. A wire is like a pipe that is already full: the push moves all the electrons at once.',
     },
   ],
+  cards: [
+    { id: 'vcr.push-word', type: 'type', prompt: 'The push that moves electrons is called…', answer: 'voltage' },
+    { id: 'vcr.flow-word', type: 'type', prompt: 'The flow of electrons is called…', answer: 'current' },
+    { id: 'vcr.resist-word', type: 'type', prompt: 'Holding back the flow is called…', answer: 'resistance' },
+    { id: 'vcr.volt-unit', type: 'pick', prompt: '**Voltage** is measured in…', options: ['Volts', 'Amps', 'Ohms', 'Watts'], correct: 0 },
+    { id: 'vcr.amp-unit', type: 'pick', prompt: '**Current** is measured in…', options: ['Amps', 'Volts', 'Ohms', 'Watts'], correct: 0 },
+    { id: 'vcr.ohm-unit', type: 'pick', prompt: '**Resistance** is measured in…', options: ['Ohms', 'Volts', 'Amps', 'Watts'], correct: 0 },
+    { id: 'vcr.more-push', type: 'pick', prompt: 'More voltage, same resistance. The current…', options: ['Goes up', 'Goes down', 'Stays the same', 'Stops'], correct: 0 },
+    { id: 'vcr.more-resist', type: 'pick', prompt: 'More resistance, same voltage. The current…', options: ['Goes down', 'Goes up', 'Stays the same', 'Doubles'], correct: 0 },
+    { id: 'vcr.thin-wire', type: 'pick', prompt: 'A longer, thinner wire has…', options: ['More resistance', 'Less resistance', 'The same resistance', 'No resistance'], correct: 0, explain: 'Like a long skinny straw. That is why big loads need thick wire.' },
+  ],
 };

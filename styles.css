@@ -313,3 +313,21 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
 .steps-list { margin: 6px 0 10px; padding-left: 1.2em; }
 .steps-list li { margin-bottom: 4px; }
 .circuit-wire.thin { stroke-width: 4; }
+
+/* --- Flashcards, reviews and the chapter test --- */
+.card-label { flex: 1; font-weight: 700; font-size: 0.95rem; color: var(--muted); }
+.card-foot { margin-top: 26px; }
+.link-btn { background: none; border: none; padding: 6px 0; color: var(--muted); font-size: 0.85rem; text-decoration: underline; min-height: 0; }
+.report-form label { display: block; font-size: 0.9rem; }
+.report-form textarea { display: block; width: 100%; margin: 6px 0 10px; font: inherit; padding: 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); box-sizing: border-box; }
+.message { padding-top: 20px; }
+.message h2 { font-size: 1.5rem; margin: 0 0 14px; }
+.message p { font-size: 1.1rem; line-height: 1.5; }
+.message-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.counts { text-align: center; color: var(--muted); margin: -8px 0 22px; font-size: 0.95rem; }
+.counts strong { color: var(--text); }
+.start:disabled { opacity: 0.75; cursor: default; }
+.lock { margin: -4px 0 8px; }
+.test-row { font-weight: 700; }
+.steps-list { margin: 6px 0 12px; padding-left: 22px; }

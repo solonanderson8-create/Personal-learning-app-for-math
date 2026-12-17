@@ -86,4 +86,15 @@ export const section = {
       note: 'You can build this tester at home in Chapter 2: a 9-volt battery, a small bulb and two wires. Batteries only.',
     },
   ],
+  cards: [
+    { id: 'conductors.conductor-word', type: 'type', prompt: 'A material that lets electrons flow is a…', answer: 'conductor' },
+    { id: 'conductors.insulator-word', type: 'type', prompt: 'A material that blocks electrons is an…', answer: 'insulator' },
+    { id: 'conductors.pick-conductor', type: 'pick', prompt: 'Which one is a **conductor**?', options: ['Copper', 'Rubber', 'Glass', 'Dry wood'], correct: 0 },
+    { id: 'conductors.pick-insulator', type: 'pick', prompt: 'Which one is an **insulator**?', options: ['Plastic', 'Aluminum', 'Steel', 'Gold'], correct: 0 },
+    { id: 'conductors.plastic', type: 'pick', prompt: 'Why do wires have plastic on the outside?', options: ['To keep the current in the copper', 'To help current flow', 'To make the wire lighter', 'Only for the colour'], correct: 0 },
+    { id: 'conductors.water', type: 'pick', prompt: 'Tap water and rain are…', options: ['Conductors', 'Insulators', 'Neither', 'Conductors only when hot'], correct: 0, explain: 'Real water has dissolved minerals that carry current. Wet = more danger.' },
+    { id: 'conductors.body', type: 'pick', prompt: 'Your body is…', options: ['A conductor', 'An insulator', 'Neither one', 'A battery'], correct: 0, explain: 'That is why you treat every wire as live until tested.' },
+    { id: 'conductors.air', type: 'pick', prompt: 'An open switch stops current because the gap holds…', options: ['Air, an insulator', 'Copper', 'Water', 'Extra electrons'], correct: 0 },
+    { id: 'conductors.metal-why', type: 'pick', prompt: 'Why do metals conduct?', options: ['Their outer electrons are loose and can move', 'They are cold', 'They are hard', 'They have no electrons'], correct: 0 },
+  ],
 };

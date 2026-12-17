@@ -82,4 +82,15 @@ export const section = {
       note: 'Power joins in too: watts = volts × amps, written **P = E × I**.',
     },
   ],
+  cards: [
+    { id: 'ohms-law.find-amps', type: 'number', gen: 'ohm-amps' },
+    { id: 'ohms-law.find-volts', type: 'number', gen: 'ohm-volts' },
+    { id: 'ohms-law.find-ohms', type: 'number', gen: 'ohm-ohms' },
+    { id: 'ohms-law.rule-amps', type: 'pick', prompt: 'To find **amps**…', options: ['volts ÷ ohms', 'volts × ohms', 'ohms ÷ volts', 'volts + ohms'], correct: 0 },
+    { id: 'ohms-law.rule-volts', type: 'pick', prompt: 'To find **volts**…', options: ['amps × ohms', 'amps ÷ ohms', 'ohms ÷ amps', 'amps + ohms'], correct: 0 },
+    { id: 'ohms-law.rule-ohms', type: 'pick', prompt: 'To find **ohms**…', options: ['volts ÷ amps', 'volts × amps', 'amps ÷ volts', 'volts − amps'], correct: 0 },
+    { id: 'ohms-law.letter-i', type: 'pick', prompt: 'In **E = I × R**, what does **I** stand for?', options: ['Current', 'Voltage', 'Resistance', 'Power'], correct: 0 },
+    { id: 'ohms-law.letter-e', type: 'pick', prompt: 'In **E = I × R**, what does **E** stand for?', options: ['Voltage', 'Current', 'Resistance', 'Energy used'], correct: 0 },
+    { id: 'ohms-law.letter-r', type: 'pick', prompt: 'In **E = I × R**, what does **R** stand for?', options: ['Resistance', 'Current', 'Voltage', 'Rate'], correct: 0 },
+  ],
 };

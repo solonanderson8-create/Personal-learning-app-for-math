@@ -1,5 +1,6 @@
 // The app shell: home screen (Start + chapter list), sign-in, and switching to lessons.
-// Addresses: #/ = home, #/learn/<sectionId> = play that section.
+// Addresses: #/ home · #/learn/<section> lesson · #/practice/<section> cards until passed ·
+// #/review due reviews · #/test/<chapter> chapter test.
 
 import { VERSION, BUILT } from './version.js';
 import { course, allSections, findSection } from '../content/electrician/course.js';
@@ -8,6 +9,10 @@ import { onChange as onOutbox, flush } from './outbox.js';
 import { canSpeak } from './speech.js';
 import * as progress from './progress.js';
 import { playSection } from './lesson.js';
+import * as store from './store.js';
+import * as M from './mastery.js';
+import { nextStep, unlockedChapters, testReady } from './planner.js';
+import { runPractice, runReview, runTest } from './cardplayer.js';
 
 const $ = (sel) => document.querySelector(sel);
 const view = $('#view');
@@ -29,25 +34,97 @@ if (!canSpeak() && !localStorage.getItem('ll.noVoiceTold')) {
   setTimeout(() => alert('This browser has no voice, so read-aloud buttons are hidden here.'), 300);
 }
 
+// --- Saved state helpers ---------------------------------------------------
+const day = () => M.today();
+const plan = () => nextStep({
+  chapters: course.chapters, progress: progress.getAll(), skills: store.skills(), tests: store.tests(),
+  day: day(), reviewsThisVisit: Number(sessionStorage.getItem('ll.reviewsThisVisit') || 0),
+});
+const shortDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+// A section's deck: { skill, title, cards }.
+async function deck(id) {
+  const meta = findSection(id);
+  const { section } = await meta.load();
+  return { skill: id, title: meta.title, cards: section.cards || [] };
+}
+
+// The section just before this one in its chapter (for hole filling).
+function prereqOf(id) {
+  const meta = findSection(id);
+  const list = meta.chapter.sections.filter((s) => s.load);
+  const i = list.findIndex((s) => s.id === id);
+  return i > 0 ? { id: list[i - 1].id, title: list[i - 1].title } : null;
+}
+
+const needsPractice = (id) => progress.get(id).done && (!store.skills()[id] || store.skills()[id].status === 'learning');
+
 // --- Home ------------------------------------------------------------------
 function statusOf(section) {
   if (!section.load) return { text: 'Coming soon', cls: 'soon' };
+  const sk = store.skills()[section.id];
+  if (sk?.status === 'mastered') return { text: '★ Mastered', cls: 'done' };
+  if (sk?.status === 'passed') {
+    return M.isDue(sk, day())
+      ? { text: '✓ Passed · review due', cls: 'going' }
+      : { text: `✓ Passed · review ${shortDate(sk.nextDue)}`, cls: 'done' };
+  }
   const p = progress.get(section.id);
-  if (p.done) return { text: '✓ Done', cls: 'done' };
-  if (p.screen > 0) return { text: `In progress`, cls: 'going' };
+  if (p.done) return { text: '✎ Needs practice', cls: 'going' };
+  if (p.screen > 0) return { text: 'In progress', cls: 'going' };
   return { text: 'Not started', cls: 'new' };
 }
 
-// What Start opens: the first ready section you haven't finished (or the first one, to redo).
-function nextSection() {
-  const ready = allSections().filter((s) => s.load);
-  return ready.find((s) => !progress.get(s.id).done) || ready[0];
+function startLabel(step) {
+  if (step.kind === 'review') return `Review ${step.skills.length} section${step.skills.length > 1 ? 's' : ''}`;
+  if (step.kind === 'practice') return `Practice: ${findSection(step.skill).title}`;
+  if (step.kind === 'test') return `Chapter ${course.chapters.findIndex((c) => c.id === step.chapter) + 1} test`;
+  if (step.kind === 'lesson') return `Learn: ${findSection(step.section).title}`;
+  return 'All caught up. More chapters are coming.';
+}
+
+function startHash(step) {
+  if (step.kind === 'review') return '#/review';
+  if (step.kind === 'practice') return `#/practice/${step.skill}`;
+  if (step.kind === 'test') return `#/test/${step.chapter}`;
+  if (step.kind === 'lesson') return `#/learn/${step.section}`;
+  return null;
+}
+
+function testRow(ch) {
+  const ready = ch.sections.filter((s) => s.load);
+  if (!ready.length) return '';
+  const skills = store.skills();
+  const t = store.tests()[ch.id];
+  if (t?.passed) return `<li><div class="section-link test-row"><span>Chapter test</span><span class="status done">✓ Passed</span></div></li>`;
+  if (testReady(ch, skills, store.tests())) {
+    return `<li><a href="#/test/${ch.id}" class="section-link test-row"><span>Chapter test</span><span class="status going">▶ Ready</span></a></li>`;
+  }
+  const passed = ready.filter((s) => ['passed', 'mastered'].includes(skills[s.id]?.status)).length;
+  return `<li><div class="section-link test-row disabled"><span>Chapter test</span><span class="status soon">🔒 ${passed} of ${ready.length} sections passed</span></div></li>`;
+}
+
+function backup() {
+  const data = {
+    app: 'Learn Ladder', version: VERSION, saved: new Date().toISOString(),
+    progress: progress.getAll(), skills: store.skills(), tests: store.tests(), log: store.log(), reports: store.reports(),
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `learn-ladder-backup-${day()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 function renderHome() {
   const user = currentUser();
-  const next = nextSection();
-  const allDone = next && progress.get(next.id).done;
+  const step = plan();
+  const open = unlockedChapters(course.chapters, store.tests());
+  const blocker = course.chapters.findIndex((ch) => !open.has(ch.id)) - 1; // index of the chapter whose test unlocks the rest
+  const c = store.counts();
   view.innerHTML = `
     <section class="card signin" ${user || !configured ? 'hidden' : ''}>
       <h2>Sign in to save your progress</h2>
@@ -59,30 +136,38 @@ function renderHome() {
       </form>
     </section>
 
-    <button type="button" id="start" class="start">
-      <span class="start-word">Start</span>
-      <span class="start-what">${allDone ? 'Everything ready is done. Redo: ' : ''}${esc(next.title)}</span>
+    <button type="button" id="start" class="start" ${step.kind === 'done' ? 'disabled' : ''}>
+      <span class="start-word">${step.kind === 'done' ? '✓' : 'Start'}</span>
+      <span class="start-what">${esc(startLabel(step))}</span>
     </button>
+    <p class="counts">Today: <strong>${c.today}</strong> cards · This week: <strong>${c.week}</strong></p>
 
     <h2 class="course-title">${esc(course.title)}</h2>
-    ${course.chapters.map((ch, i) => `
-      <section class="chapter ${ch.sections.some((s) => s.load) ? '' : 'later'}">
+    ${course.chapters.map((ch, i) => {
+      const locked = !open.has(ch.id);
+      const hasLessons = ch.sections.some((s) => s.load);
+      return `
+      <section class="chapter ${hasLessons && !locked ? '' : 'later'}">
         <h3><span class="ch-num">Chapter ${i + 1}</span> ${esc(ch.title)}</h3>
+        ${locked && hasLessons ? `<p class="small lock">🔒 Pass the Chapter ${blocker + 1} test to unlock.</p>` : ''}
         ${ch.sections.length ? `<ul class="sections">${ch.sections.map((s) => {
           const st = statusOf(s);
-          return `<li>${s.load
+          return `<li>${s.load && !locked
             ? `<a href="#/learn/${s.id}" class="section-link"><span>${esc(s.title)}</span><span class="status ${st.cls}">${st.text}</span></a>`
-            : `<div class="section-link disabled"><span>${esc(s.title)}</span><span class="status soon">${st.text}</span></div>`}</li>`;
-        }).join('')}</ul>` : '<p class="small">Coming later.</p>'}
-      </section>`).join('')}
+            : `<div class="section-link disabled"><span>${esc(s.title)}</span><span class="status soon">${locked ? '🔒' : st.text}</span></div>`}</li>`;
+        }).join('')}${locked ? '' : testRow(ch)}</ul>` : '<p class="small">Coming later.</p>'}
+      </section>`;
+    }).join('')}
 
     <footer class="home-foot">
       ${user ? '<button type="button" id="signout">Sign out</button>' : ''}
+      <button type="button" id="backup">Download backup</button>
       <a href="plumbing.html">Plumbing test page</a>
     </footer>`;
 
-  $('#start').addEventListener('click', () => { location.hash = `#/learn/${next.id}`; });
+  $('#start').addEventListener('click', () => { const h = startHash(plan()); if (h) location.hash = h; });
   $('#signout')?.addEventListener('click', () => signOutNow());
+  $('#backup').addEventListener('click', backup);
   $('#signin-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     $('#signin-msg').textContent = 'Signing in…';
@@ -95,28 +180,82 @@ function renderHome() {
   (user || !configured ? $('#start') : $('#email'))?.focus({ preventScroll: true });
 }
 
-// --- Lessons ---------------------------------------------------------------
-let current = null;
+// --- Lessons and cards -------------------------------------------------------
+let current = null; // the running screen: { exit() }
+
+function goHome() {
+  current = null;
+  if (location.hash === '#/' || location.hash === '') renderHome();
+  else location.hash = '#/';
+}
+const go = (hash) => { current = null; location.hash = hash; };
 
 async function renderLearn(id) {
   const meta = findSection(id);
-  if (!meta?.load) { location.hash = '#/'; return; }
+  if (!meta?.load || !unlockedChapters(course.chapters, store.tests()).has(meta.chapter.id)) { location.hash = '#/'; return; }
   view.innerHTML = '<p class="loading">Loading…</p>';
   const { section } = await meta.load();
   current = playSection(view, meta, section, {
-    onExit: () => {
-      current = null;
-      if (location.hash === '#/' || location.hash === '') renderHome();
-      else location.hash = '#/';
-    },
+    // A finished lesson goes straight to its practice cards (unless already passed).
+    onExit: ({ done } = {}) => (done && needsPractice(id) ? go(`#/practice/${id}`) : goHome()),
   });
 }
 
+// What to do when a card run finishes.
+function after(result, id) {
+  if (result === 'prereq' || result === 'failed') return go(`#/practice/${id}`);
+  if (result === 'lesson') return go(`#/learn/${id}`);
+  return goHome();
+}
+
+async function renderPractice(id) {
+  if (!findSection(id)?.load || !needsPractice(id)) { location.hash = '#/'; return; }
+  view.innerHTML = '<p class="loading">Loading…</p>';
+  const d = await deck(id);
+  const handle = { exit: null };
+  current = handle;
+  handle.exit = runPractice(view, { ...d, prereq: prereqOf(id) }, { onExit: goHome, onDone: after });
+}
+
+async function renderReview() {
+  const step = plan();
+  if (step.kind !== 'review') { location.hash = '#/'; return; }
+  view.innerHTML = '<p class="loading">Loading…</p>';
+  const items = await Promise.all(step.skills.map(deck));
+  current = {};
+  current.exit = runReview(view, items, {
+    onExit: goHome,
+    onDone: () => goHome(),
+    onReviewed: () => sessionStorage.setItem('ll.reviewsThisVisit', String(Number(sessionStorage.getItem('ll.reviewsThisVisit') || 0) + 1)),
+  });
+}
+
+async function renderTest(chapterId) {
+  const i = course.chapters.findIndex((c) => c.id === chapterId);
+  const ch = course.chapters[i];
+  if (!ch || !testReady(ch, store.skills(), store.tests())) { location.hash = '#/'; return; }
+  view.innerHTML = '<p class="loading">Loading…</p>';
+  const sections = await Promise.all(ch.sections.filter((s) => s.load).map((s) => deck(s.id)));
+  current = {};
+  current.exit = runTest(view, {
+    chapterId, chapterTitle: ch.title, nextTitle: course.chapters[i + 1] ? `Chapter ${i + 2}: ${course.chapters[i + 1].title}` : null, sections,
+  }, { onExit: goHome, onDone: after });
+}
+
 // --- Router ----------------------------------------------------------------
+const ROUTES = [
+  [/^#\/learn\/([\w-]+)/, (m) => renderLearn(m[1])],
+  [/^#\/practice\/([\w-]+)/, (m) => renderPractice(m[1])],
+  [/^#\/review/, () => renderReview()],
+  [/^#\/test\/([\w-]+)/, (m) => renderTest(m[1])],
+];
+const busyHash = () => ROUTES.some(([re]) => re.test(location.hash));
+
 function route() {
-  const m = location.hash.match(/^#\/learn\/([\w-]+)/);
-  if (current && !m) { const c = current; current = null; c.exit(); return; }
-  if (m) renderLearn(m[1]);
+  const hit = ROUTES.find(([re]) => re.test(location.hash));
+  // Leaving a running lesson or card screen (browser back, or a link) closes it and goes home.
+  if (current) { const c = current; current = null; c.exit?.(); return; }
+  if (hit) hit[1](location.hash.match(hit[0]));
   else renderHome();
 }
 window.addEventListener('hashchange', route);
@@ -124,8 +263,8 @@ window.addEventListener('hashchange', route);
 onUser(async (user) => {
   if (user) {
     flush();
-    try { await progress.pullFromCloud(); } catch { /* offline: local copy is fine */ }
+    try { await Promise.all([progress.pullFromCloud(), store.pullFromCloud()]); } catch { /* offline: local copy is fine */ }
   }
-  if (!location.hash.startsWith('#/learn/')) renderHome();
+  if (!busyHash()) renderHome();
 });
 route();
