@@ -16,8 +16,10 @@ Bare page proving, on BOTH iPad and Quest:
 Firebase done (Dec 2026): project "learning app" (learning-app-c4671), Email/Password on,
 sign-up + delete off, owner's account added, Firestore (Standard, nam5) with UID-locked rules,
 web app registered, config committed in v0.2.0.
-Next: owner tests sign-in + save on iPad, then everything on the Quest.
-**Do not go further until the owner confirms all five on both devices.**
+Quest testing POSTPONED by the owner (Dec 2026). Keep everything Quest-friendly; retest later.
+Cross-device check (2) uses the owner's iPhone as the second device for now.
+Next: owner tests sign-in, save iPad ↔ iPhone, and the voice test on iPad.
+**Do not go further until the owner confirms all five on the iPad (+ iPhone for sync).**
 
 ## Stage 2 — Chapter engine ⬜
 Subjects → chapters → sections as data. Lesson screen player (one idea per screen,
