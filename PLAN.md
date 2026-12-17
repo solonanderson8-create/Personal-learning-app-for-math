@@ -4,12 +4,12 @@ Status key: ✅ done · 🔨 in progress · ⬜ not started
 
 Subject changed in Dec 2026 from math to **becoming an electrician** (see CLAUDE.md).
 
-## Stage 1 — Prove the plumbing 🔨
+## Stage 1 — Prove the plumbing ✅ (iPad + iPhone; Quest postponed)
 Bare page proving, on BOTH iPad and Quest:
 1. ✅ Site opens at its public address (iPad confirmed)
-2. ⬜ Sign in works; something saved on one device appears on the other
+2. ✅ Sign in works; something saved on one device appears on the other
 3. ✅ Version + date show in the top-right corner (iPad confirmed)
-4. ⬜ "Voice test" says whether this browser can speak — iPad said "cannot speak" on v0.1.0;
+4. ✅ "Voice test" says whether this browser can speak — iPad said "cannot speak" on v0.1.0;
    v0.1.1 shows details (speech / utterance / voices). Needs a retest.
 5. ✅ Typed math shows in proper notation (iPad confirmed)
 
@@ -18,7 +18,7 @@ sign-up + delete off, owner's account added, Firestore (Standard, nam5) with UID
 web app registered, config committed in v0.2.0.
 Quest testing POSTPONED by the owner (Dec 2026). Keep everything Quest-friendly; retest later.
 Cross-device check (2) uses the owner's iPhone as the second device for now.
-Next: owner tests sign-in, save iPad ↔ iPhone, and the voice test on iPad.
+Owner confirmed all five on iPad, sync iPad ↔ iPhone works (Dec 2026).
 **Do not go further until the owner confirms all five on the iPad (+ iPhone for sync).**
 
 ## Stage 2 — Chapter engine ⬜
