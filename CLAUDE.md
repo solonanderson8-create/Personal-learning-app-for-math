@@ -122,4 +122,9 @@ Build one chapter at a time. Each chapter is split into sections.
 - `index.html`, `styles.css` (all colours as role variables at the top).
 - `js/version.js` version + date · `js/cloud.js` Firebase · `js/outbox.js` save queue
 - `js/speech.js` voice · `js/math/parse.js` typed math → tree → LaTeX · `js/device.js`
+- `js/app.js` home + router (#/, #/learn/<id>) · `js/lesson.js` screen player · `js/progress.js`
+- `js/visuals/` interactive pictures, registered by kind in `index.js`
+- `content/electrician/course.js` chapters → sections; each ready section is a file in `chN/`
+  with `screens` (types: choice, goal, recap — documented at the top of the sample section).
+- `plumbing.html` = the Stage 1 test page.
 - `tests/*.test.js` run with `npm test` (node's built-in test runner).

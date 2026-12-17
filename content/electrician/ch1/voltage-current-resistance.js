@@ -1,0 +1,124 @@
+// Chapter 1 sample section: voltage, current and resistance as a pump, flow and a narrow pipe.
+//
+// Screen types (played by js/lesson.js):
+//   choice — pick one option. `correct` is the index of the right one in `options`.
+//            `why` (optional, per option) explains a wrong pick. `explain` shows after the right pick.
+//            `visual` shows a picture; `after` changes the picture once answered right.
+//   goal   — move a slider until the picture hits `target`. Then `explain` shows.
+//   recap  — a summary table and a Finish button.
+//
+// Visual 'flow-loop' state: volts (pump push), ohms (narrow pipe), and which sliders are unlocked.
+
+export const section = {
+  id: 'vcr',
+  title: 'Voltage, current, resistance',
+  screens: [
+    {
+      type: 'choice',
+      prompt: 'A pump pushes water around a loop of pipe. If the pump pushes harder, what happens to the flow?',
+      visual: { kind: 'flow-loop', volts: 3, ohms: 2 },
+      options: ['More water flows', 'Less water flows', 'Nothing changes'],
+      correct: 0,
+      why: {
+        1: 'Watch the pipe: a harder push moves water faster, not slower.',
+        2: 'The push is what moves the water. Change the push, and the flow changes.',
+      },
+      after: { volts: 9 },
+      explain: 'More push, more flow. In a wire, the push is called **voltage**. It is measured in **volts (V)**. A battery is the pump.',
+    },
+    {
+      type: 'goal',
+      prompt: 'Your turn. Drag the **Push** slider until the flow reads **3 amps**.',
+      visual: { kind: 'flow-loop', volts: 1, ohms: 2, unlock: ['volts'] },
+      target: { amps: 3 },
+      explain: 'The flow in a wire is called **current**. It is measured in **amps (A)**. More volts gave you more amps.',
+    },
+    {
+      type: 'choice',
+      prompt: 'Which word means the push?',
+      options: ['Voltage', 'Current', 'Resistance'],
+      correct: 0,
+      why: {
+        1: 'Current is the flow, the water moving. The push comes from the pump.',
+        2: 'Resistance is the narrow pipe, holding the flow back.',
+      },
+      explain: 'Voltage is the push. Think: **V**oltage = **V**igor of the pump.',
+    },
+    {
+      type: 'choice',
+      prompt: 'Now part of the pipe gets narrow. The push stays the same. What happens to the flow?',
+      visual: { kind: 'flow-loop', volts: 6, ohms: 1 },
+      options: ['More water flows', 'Less water flows', 'Nothing changes'],
+      correct: 1,
+      why: {
+        0: 'A narrow pipe is harder to push through, like drinking through a skinny straw.',
+        2: 'The narrow part holds the water back, so the whole loop slows down.',
+      },
+      after: { ohms: 4 },
+      explain: 'The narrow pipe holds the flow back. In a wire, that is called **resistance**. It is measured in **ohms (Ω)**.',
+    },
+    {
+      type: 'goal',
+      prompt: 'The push is set to **12 volts**. Drag the **Narrow pipe** slider until the flow reads **4 amps**.',
+      visual: { kind: 'flow-loop', volts: 12, ohms: 1, unlock: ['ohms'] },
+      target: { amps: 4 },
+      explain: 'More resistance, less current. You needed 3 ohms to slow 12 volts down to 4 amps.',
+    },
+    {
+      type: 'choice',
+      prompt: 'Which word means how much is flowing?',
+      options: ['Current', 'Voltage', 'Resistance'],
+      correct: 0,
+      why: {
+        1: 'Voltage is the push from the pump, not the flow itself.',
+        2: 'Resistance is the narrow pipe that slows the flow.',
+      },
+      explain: 'Current is the flow. Like the current in a river: how much is moving past.',
+    },
+    {
+      type: 'choice',
+      prompt: 'Current is measured in…',
+      options: ['Amps', 'Volts', 'Ohms'],
+      correct: 0,
+      why: {
+        1: 'Volts measure the push (voltage).',
+        2: 'Ohms measure the narrowness (resistance).',
+      },
+      explain: 'Current is measured in **amps (A)**. Volts for push, amps for flow, ohms for resistance.',
+    },
+    {
+      type: 'choice',
+      prompt: 'A wire is made thinner and longer. What happens to its resistance?',
+      options: ['It goes up', 'It goes down', 'It stays the same'],
+      correct: 0,
+      why: {
+        1: 'Think of a long, skinny straw. Is it easier or harder to drink through?',
+        2: 'The size of the path matters, just like the narrow pipe did.',
+      },
+      explain: 'A long, skinny straw is hard to drink through. That is why big loads, like an oven, need **thick wires**.',
+    },
+    {
+      type: 'choice',
+      prompt: 'The push doubles. The narrow pipe stays the same. What happens to the current?',
+      visual: { kind: 'flow-loop', volts: 4, ohms: 2 },
+      options: ['It doubles', 'It halves', 'It stays the same'],
+      correct: 0,
+      why: {
+        1: 'More push moves more water, not less.',
+        2: 'The push changed, so the flow must change too.',
+      },
+      after: { volts: 8 },
+      explain: 'Twice the push, twice the flow: 4 V gave 2 A, and 8 V gives 4 A. The rule is **current = voltage ÷ resistance**. That is **Ohm’s law**, coming later in this chapter.',
+    },
+    {
+      type: 'recap',
+      prompt: 'You learned the big three.',
+      rows: [
+        ['Voltage', 'the push', 'volts (V)'],
+        ['Current', 'the flow', 'amps (A)'],
+        ['Resistance', 'the narrow pipe', 'ohms (Ω)'],
+      ],
+      note: 'The water picture is not perfect. A wire is like a pipe that is already full: the push moves all the electrons at once.',
+    },
+  ],
+};

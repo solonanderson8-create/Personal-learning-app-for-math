@@ -25,10 +25,24 @@ export function onChange(fn) {
 }
 const notify = () => listeners.forEach((fn) => fn(pendingCount()));
 
+// Writes are merges, so two waiting writes to the same place can be folded into one.
+// This keeps the number of cloud writes low (free-plan limits).
+function deepMerge(a, b) {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) {
+    out[k] = v && typeof v === 'object' && !Array.isArray(v) && a?.[k] && typeof a[k] === 'object'
+      ? deepMerge(a[k], v)
+      : v;
+  }
+  return out;
+}
+
 // path is inside the user's folder, e.g. 'test/plumbing'.
 export function queue(path, data) {
   const items = load();
-  items.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, path, data });
+  const waiting = sending ? undefined : items.find((x) => x.path === path);
+  if (waiting) waiting.data = deepMerge(waiting.data, data);
+  else items.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, path, data });
   store(items);
   notify();
   return flush();

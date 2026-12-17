@@ -21,9 +21,15 @@ Cross-device check (2) uses the owner's iPhone as the second device for now.
 Owner confirmed all five on iPad, sync iPad ↔ iPhone works (Dec 2026).
 **Do not go further until the owner confirms all five on the iPad (+ iPhone for sync).**
 
-## Stage 2 — Chapter engine ⬜
-Subjects → chapters → sections as data. Lesson screen player (one idea per screen,
-interact before explain), read-aloud, progress marker. One sample section to try.
+## Stage 2 — Chapter engine 🔨 (built, v0.3.0 — waiting for the owner to try it)
+✅ Home: Start button + chapter list (8 chapters; Ch1 lists 5 sections, 1 ready).
+✅ Course outline as data: `content/electrician/course.js`; sections in `content/electrician/chN/`.
+✅ Lesson player `js/lesson.js`: screen types choice / goal / recap; wrong pick → explain why → retry;
+   number keys pick, Enter continues; read-aloud per screen; progress saved (local + cloud).
+✅ First visual `js/visuals/flow-loop.js`: pump + loop + narrow pipe, sliders, live V / Ω / A.
+✅ Sample section "Voltage, current, resistance" (10 screens).
+✅ Tests check every section's data (answers exist, goals reachable) + Ohm's law + progress merge.
+Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 
 ## Stage 3 — Flashcards + mastery ⬜
 Cards from finished sections, answer checking (exact spelling, numbers with units),
