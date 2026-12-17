@@ -60,7 +60,7 @@ Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 
 ## Stage 4 — (merged into Stage 2b) ✅
 
-## Stage 5 — Chapter 2: Safety + your meter ⬜
+## Stage 5 — Chapter 2: Safety + your meter 🔨 (planning with the owner)
 Virtual multimeter, live-dead-live, battery-only home labs, shopping list for the kit.
 
 ## Stage 6 — Comfort ⬜
@@ -68,6 +68,7 @@ Session timer (12/3 default), progress map, today/this week, text size + letter 
 themes, home-screen install.
 
 ## Then, one chapter per stage
-Chapters 3–14 from CLAUDE.md, in order. Ask the owner's state before Chapter 13 (NEC).
+Chapters 3–14 from CLAUDE.md, in order (reordered Dec 2026: test prep is Ch5, transformers Ch9
+before commercial Ch10). Ask the owner's state before Chapter 14 (NEC).
 
 Note: GitHub Pages sometimes skips a push. If the site doesn't update within ~5 min, push the next real change (never an empty commit) or re-run the latest 'pages build and deployment' run.
