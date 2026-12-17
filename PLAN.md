@@ -13,10 +13,10 @@ Bare page proving, on BOTH iPad and Quest:
    v0.1.1 shows details (speech / utterance / voices). Needs a retest.
 5. ✅ Typed math shows in proper notation (iPad confirmed)
 
-Next: Firebase walkthrough, step 1 "make the project" (name: learn-ladder, Analytics off).
-Then: enable Email/Password sign-in (turn off sign-up), add the owner's account, create
-Firestore, paste rules with the owner's UID, register the web app, Claude commits the config.
-Then retest everything on the Quest.
+Firebase done (Dec 2026): project "learning app" (learning-app-c4671), Email/Password on,
+sign-up + delete off, owner's account added, Firestore (Standard, nam5) with UID-locked rules,
+web app registered, config committed in v0.2.0.
+Next: owner tests sign-in + save on iPad, then everything on the Quest.
 **Do not go further until the owner confirms all five on both devices.**
 
 ## Stage 2 — Chapter engine ⬜
