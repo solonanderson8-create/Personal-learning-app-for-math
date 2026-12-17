@@ -21,7 +21,7 @@ Cross-device check (2) uses the owner's iPhone as the second device for now.
 Owner confirmed all five on iPad, sync iPad ↔ iPhone works (Dec 2026).
 **Do not go further until the owner confirms all five on the iPad (+ iPhone for sync).**
 
-## Stage 2 — Chapter engine 🔨 (built, v0.3.0 — waiting for the owner to try it)
+## Stage 2 — Chapter engine ✅ (owner confirmed v0.3.0; v0.3.1 adds Check button)
 ✅ Home: Start button + chapter list (8 chapters; Ch1 lists 5 sections, 1 ready).
 ✅ Course outline as data: `content/electrician/course.js`; sections in `content/electrician/chN/`.
 ✅ Lesson player `js/lesson.js`: screen types choice / goal / recap; wrong pick → explain why → retry;
@@ -29,6 +29,8 @@ Owner confirmed all five on iPad, sync iPad ↔ iPhone works (Dec 2026).
 ✅ First visual `js/visuals/flow-loop.js`: pump + loop + narrow pipe, sliders, live V / Ω / A.
 ✅ Sample section "Voltage, current, resistance" (10 screens).
 ✅ Tests check every section's data (answers exist, goals reachable) + Ohm's law + progress merge.
+✅ Owner feedback: slider screens must not finish by themselves (could be gamed) → Check button
+   + optional `hide: ['amps']` readout. Use `hide` in the Ohm's law section.
 Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 
 ## Stage 3 — Flashcards + mastery ⬜
