@@ -33,14 +33,22 @@ Owner confirmed all five on iPad, sync iPad ↔ iPhone works (Dec 2026).
    + optional `hide: ['amps']` readout. Use `hide` in the Ohm's law section.
 Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 
+## Stage 2b — Rest of Chapter 1 ✅ built (v0.4.0, waiting for the owner to try it)
+✅ Owner chose to finish Chapter 1 before flashcards, and approved a 14-chapter list (see CLAUDE.md).
+✅ Sections: Atoms and electrons · Conductors and insulators · (Voltage, current, resistance) ·
+   Power: watts · Ohm's law. Start button now begins with Atoms.
+✅ New visuals: atom (tap the loose electron), electron-wire (switch, slow drift, full loop),
+   tester (drop materials in a gap), flow-loop `lamp` (bulb + watts).
+✅ New screen types: sort (bins), number (generated problems, wrong → answer + steps → new problem).
+✅ Generators `js/generators/electric.js` (Ohm's law ×3, watts, amps-from-watts) + `checkNumber`
+   (unit optional; wrong unit or misspelled unit = wrong). 500-problem tests per generator.
+
 ## Stage 3 — Flashcards + mastery ⬜
 Cards from finished sections, answer checking (exact spelling, numbers with units),
 attempt log grouped by month, spaced reviews (1/3/7 days), second-chance rule,
 Start button (due cards first, ≤ 1/3), settings file, backup download, "looks wrong" button.
 
-## Stage 4 — Chapter 1: What electricity is ⬜
-Sections with interactive visuals (water analogy sliders, simple circuit), Ohm's law
-with the math it needs, cards for every section. Show the owner the section list first.
+## Stage 4 — (merged into Stage 2b) ✅
 
 ## Stage 5 — Chapter 2: Safety + your meter ⬜
 Virtual multimeter, live-dead-live, battery-only home labs, shopping list for the kit.
@@ -50,7 +58,6 @@ Session timer (12/3 default), progress map, today/this week, text size + letter 
 themes, home-screen install.
 
 ## Then, one chapter per stage
-3 Circuits · 4 Switches, breakers, fuses · 5 Wire and parts · 6 How a house is wired ·
-7 Finding things in the NEC (ask the owner's state first) · 8 Apprenticeship test prep.
+Chapters 3–14 from CLAUDE.md, in order. Ask the owner's state before Chapter 13 (NEC).
 
 Note: GitHub Pages sometimes skips a push. If the site doesn't update within ~5 min, push the next real change (never an empty commit) or re-run the latest 'pages build and deployment' run.

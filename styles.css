@@ -15,6 +15,11 @@
   --water-dot: #ffffff;
   --pipe: #8a8f99;
   --pump: #e0a526;
+  --glow: #ffd54a;
+  --copper: #c8743c;
+  --electron: #2f86d6;
+  --nucleus: #d9534f;
+  --insulator: #9aa0a6;
   --font-size: 20px;
   --letter-spacing: 0.02em;
   color-scheme: light;
@@ -36,6 +41,11 @@
     --water-dot: #e8f3ff;
     --pipe: #5d6370;
     --pump: #e8b23a;
+    --glow: #ffd54a;
+    --copper: #d98a52;
+    --electron: #7fb0ff;
+    --nucleus: #ff7b72;
+    --insulator: #7c828c;
     color-scheme: dark;
   }
 }
@@ -222,7 +232,7 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
 .pump-body { fill: var(--pump); stroke: var(--pipe); stroke-width: 4; }
 .pump-blade { fill: var(--surface); }
 .svg-label { fill: var(--muted); font-size: 16px; font-family: inherit; }
-.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
 .readout { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
 .r-label { font-size: 0.8rem; color: var(--muted); }
 .r-label small { font-size: 0.75rem; }
@@ -244,3 +254,62 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
   .readout { padding: 4px 10px; }
   .r-value { font-size: 1.15rem; }
 }
+
+/* Bulb (flow-loop lamp and tester) */
+.bulb-glow { fill: var(--glow); filter: blur(6px); }
+.bulb-glass { fill: var(--surface); stroke: var(--pipe); stroke-width: 3; }
+.bulb-glass.lit { fill: var(--glow); }
+.bulb-base { fill: var(--pipe); }
+.bulb-wire { fill: none; stroke: var(--muted); stroke-width: 2; }
+
+/* Atom */
+.atom-ring { fill: none; stroke: var(--border); stroke-width: 2; }
+.atom-nucleus { fill: var(--nucleus); }
+.atom-nucleus-label { fill: #fff; font-size: 16px; font-weight: 700; font-family: inherit; }
+.electron-dot { fill: var(--electron); }
+.electron .hit { fill: transparent; }
+.electron.outer .electron-dot { stroke: var(--text); stroke-width: 2; }
+.electron[role=button] { cursor: pointer; }
+.electron.chosen .electron-dot { stroke: var(--accent); stroke-width: 4; }
+.electron:focus { outline: none; }
+.electron:focus-visible .electron-dot { stroke: var(--accent); stroke-width: 4; }
+.visual-legend { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
+.key-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; }
+.key-dot.nucleus { background: var(--nucleus); }
+.key-dot.electron { background: var(--electron); }
+
+/* Electron wire + tester */
+.battery { fill: var(--pump); stroke: var(--pipe); stroke-width: 3; }
+.switch-arm { stroke: var(--text); stroke-width: 6; stroke-linecap: round; }
+.wire-body { fill: color-mix(in srgb, var(--copper) 25%, var(--surface)); stroke: var(--copper); stroke-width: 4; }
+.cu-atom { fill: var(--copper); }
+.cu-label { fill: #fff; font-size: 11px; font-weight: 700; font-family: inherit; }
+.circuit-wire { fill: none; stroke: var(--copper); stroke-width: 6; stroke-linejoin: round; }
+.clip { fill: var(--pipe); }
+.sample.empty { fill: none; stroke: var(--border); stroke-dasharray: 6 5; stroke-width: 2; }
+.sample.metal { fill: var(--pipe); }
+.sample.non-metal { fill: var(--insulator); opacity: 0.6; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 48px; padding: 8px 14px; border-color: var(--border); background: var(--bg); font-size: 0.9rem; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+.switch-btn { width: 100%; font-weight: 700; }
+
+/* Sort screens */
+.sort-list { display: grid; gap: 10px; }
+.sort-item { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); }
+.sort-item .item-name { flex: 1 1 160px; font-weight: 600; }
+.sort-item .bins { display: flex; gap: 8px; }
+.sort-item .bins button { min-height: 48px; padding: 8px 14px; font-size: 0.9rem; border-color: var(--border); }
+.sort-item.right { border-color: var(--good); background: var(--good-bg); }
+.sort-item.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.sort-item .mark { font-weight: 700; }
+.sort-item.right .mark { color: var(--good); }
+.sort-item.wrong .mark { color: var(--bad); }
+.sort-item .why { flex-basis: 100%; margin: 0; font-size: 0.9rem; }
+
+/* Number screens */
+.number-row { display: flex; gap: 12px; align-items: stretch; }
+.number-row input { margin-top: 0; flex: 1; font-size: 1.3rem; }
+.steps-list { margin: 6px 0 10px; padding-left: 1.2em; }
+.steps-list li { margin-bottom: 4px; }
+.circuit-wire.thin { stroke-width: 4; }

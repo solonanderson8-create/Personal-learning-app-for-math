@@ -27,16 +27,22 @@ starting from the underlying principles (how and why electricity works).
   conduit bending, load calcs), spelling, reading, vision model for handwritten work.
   Subjects and chapters are data; no code assumes one subject.
 
-## Chapters (owner-approved order)
-1. What electricity is — atoms/electrons, charge, conductors/insulators, voltage/current/resistance
-   (water: pressure/flow/pipe width), watts, Ohm's law.
-2. Safety + your meter — shock, arc flash, live-dead-live, safe home labs.
-3. Circuits — series/parallel, open/short, overload, hot/neutral/ground.
-4. Switches, breakers, fuses — why breakers trip, GFCI/AFCI, 3-way switches.
-5. Wire and parts — gauges, cable types, boxes, devices.
-6. How a house is wired — service → panel → branch circuits.
-7. Finding things in the NEC — layout of the book, lookup drills.
-8. Apprenticeship test prep — aptitude math + reading.
+## Chapters (owner-approved order, 14 since Dec 2026 — from the owner's McMaster-Carr topic list)
+1. What electricity is ✅ (atoms, conductors, voltage/current/resistance, watts, Ohm's law)
+2. Safety + your meter — shock, arc flash, live-dead-live, safe home labs
+3. Circuits — how a circuit works, series/parallel, open/short, overload, hot/neutral/ground, ground faults
+4. Switches, breakers, fuses, GFCI — switch types, why breakers trip, GFCI/AFCI
+5. Wire, cords and plugs — wire types, wire colours, sleeving, plug types (NEMA), data cables (low voltage)
+6. Boxes, conduit and support — plastic vs steel boxes, when to use conduit, rigid vs flexible, routing, cable support
+7. How a house is wired — residential standards, service → panel → branch circuits
+8. Commercial wiring — commercial standards, 3-phase
+9. Changing voltage — transformers, power supplies
+10. Motors, relays and controls
+11. Enclosures and control panels — enclosure types, NEMA/IP environmental ratings, DIN rail, cabinets
+12. Controllers (optional) — PLCs (owner meant PLC, not PIC), Arduino, plug-and-play electronics
+13. Finding things in the NEC — ask the owner's state first
+14. Apprenticeship test prep — aptitude math + reading
+Electrician math is taught inside the chapters that use it (owner's choice).
 Build one chapter at a time. Each chapter is split into sections.
 
 ## Content accuracy

@@ -10,8 +10,10 @@ export const RANGES = {
   ohms: { min: 1, max: 6, step: 1 },
 };
 
-// Ohm's law. Kept here (and pure) so tests can check it.
+// Ohm's law and power. Kept here (and pure) so tests can check them.
 export const ampsFor = (volts, ohms) => volts / ohms;
+export const wattsFor = (volts, ohms) => volts * ampsFor(volts, ohms);
+const BRIGHTEST = 72; // watts at which the bulb glows fully
 
 const SVG = 'http://www.w3.org/2000/svg';
 const LOOP = 'M 110 50 H 490 A 30 30 0 0 1 520 80 V 200 A 30 30 0 0 1 490 230 H 110 A 30 30 0 0 1 80 200 V 80 A 30 30 0 0 1 110 50 Z';
@@ -58,6 +60,16 @@ export function mount(host, initial, onChange = () => {}) {
   }
   el('text', { x: 135, y: 146, class: 'svg-label', 'text-anchor': 'start' }, svg).textContent = '← pump';
 
+  // `lamp: true` adds a light bulb that glows with the power (watts) going through the loop.
+  let glow = null;
+  if (initial.lamp) {
+    // The bulb sits in the top pipe, so the water (current) has to go through it.
+    glow = el('circle', { cx: 300, cy: 50, r: 62, class: 'bulb-glow', opacity: 0 }, svg);
+    el('circle', { cx: 300, cy: 50, r: 28, class: 'bulb-glass' }, svg);
+    el('path', { d: 'M 288 56 L 294 42 L 302 56 L 308 42', class: 'bulb-wire' }, svg);
+    el('text', { x: 300, y: 104, class: 'svg-label', 'text-anchor': 'middle' }, svg).textContent = 'bulb';
+  }
+
   const readouts = document.createElement('div');
   readouts.className = 'readouts';
   wrap.appendChild(readouts);
@@ -70,6 +82,7 @@ export function mount(host, initial, onChange = () => {}) {
     volts: readout('Push', 'voltage'),
     ohms: readout('Narrow pipe', 'resistance'),
     amps: readout('Flow', 'current'),
+    ...(initial.lamp ? { watts: readout('Power', 'watts') } : {}),
   };
   function readout(label, word) {
     const row = document.createElement('div');
@@ -97,13 +110,16 @@ export function mount(host, initial, onChange = () => {}) {
     sliders[key] = input;
   }
 
-  const get = () => ({ ...state, amps: ampsFor(state.volts, state.ohms) });
+  const get = () => ({ ...state, amps: ampsFor(state.volts, state.ohms), watts: wattsFor(state.volts, state.ohms) });
 
   function draw() {
     const { volts, ohms, amps } = get();
     rows.volts.textContent = hidden.has('volts') ? '?' : `${fmt(volts)} V`;
     rows.ohms.textContent = hidden.has('ohms') ? '?' : `${fmt(ohms)} Ω`;
     rows.amps.textContent = hidden.has('amps') ? '?' : `${fmt(amps)} A`;
+    const { watts } = get();
+    if (rows.watts) rows.watts.textContent = hidden.has('watts') ? '?' : `${fmt(watts)} W`;
+    if (glow) glow.setAttribute('opacity', String(Math.min(1, watts / BRIGHTEST)));
     // More ohms = narrower opening. The water channel is 36px wide (502..538).
     const opening = 36 / ohms; // 1 ohm: fully open; 6 ohms: 6px
     const squeeze = (36 - opening) / 2;

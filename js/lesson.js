@@ -5,6 +5,7 @@
 import { visuals } from './visuals/index.js';
 import { canSpeak, speak, stopSpeaking } from './speech.js';
 import * as progress from './progress.js';
+import { generators, checkNumber, UNITS } from './generators/electric.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Lesson text may use **bold**. Everything else is plain text.
@@ -86,6 +87,8 @@ export function playSection(host, meta, section, { onExit }) {
     if (screen.type === 'choice') renderChoice(screen);
     else if (screen.type === 'goal') renderGoal(screen);
     else if (screen.type === 'recap') renderRecap(screen);
+    else if (screen.type === 'sort') renderSort(screen);
+    else if (screen.type === 'number') renderNumber(screen);
     window.scrollTo({ top: 0 });
   }
 
@@ -146,7 +149,7 @@ export function playSection(host, meta, section, { onExit }) {
   function checkGoal(screen) {
     const state = picture.get();
     picture.reveal?.(); // a hidden number is shown once you commit to an answer
-    const hit = Object.entries(screen.target).every(([k, v]) => Math.abs(state[k] - v) < 1e-9);
+    const hit = Object.entries(screen.target).every(([k, v]) => (typeof v === 'number' ? Math.abs(state[k] - v) < 1e-9 : state[k] === v));
     const fb = page.querySelector('.feedback');
     if (hit) {
       page.querySelectorAll('.visual input[type=range]').forEach((s) => { s.disabled = true; });
@@ -156,9 +159,17 @@ export function playSection(host, meta, section, { onExit }) {
     }
     // Say which way to go, without giving the answer away.
     const [key, want] = Object.entries(screen.target)[0];
+    if (typeof want !== 'number') {
+      const msg = screen.hint || 'That’s not it. Look again.';
+      fb.className = 'feedback bad';
+      fb.innerHTML = `<p class="verdict"><span aria-hidden="true">✗</span> Not yet.</p><p>${rich(msg)}</p>`;
+      speakText = () => `Not yet. ${plain(msg)}`;
+      picture?.focus();
+      return;
+    }
     const have = Math.round(state[key] * 10) / 10;
-    const unit = { amps: 'amps', volts: 'volts', ohms: 'ohms' }[key] || '';
-    const word = { amps: 'flow', volts: 'push', ohms: 'narrowing' }[key] || key;
+    const unit = { amps: 'amps', volts: 'volts', ohms: 'ohms', watts: 'watts' }[key] || '';
+    const word = { amps: 'flow', volts: 'push', ohms: 'narrowing', watts: 'power' }[key] || key;
     const msg = `You have ${have} ${unit}. The goal is ${want} ${unit}: you need ${have < want ? 'more' : 'less'} ${word}.`;
     fb.className = 'feedback bad';
     fb.innerHTML = `<p class="verdict"><span aria-hidden="true">✗</span> Not yet.</p><p>${esc(msg)}</p><p class="small">Move the slider and check again.</p>`;
@@ -166,16 +177,103 @@ export function playSection(host, meta, section, { onExit }) {
     picture?.focus();
   }
 
+  // Sort: put each item in the right bin. Each pick is checked at once; a wrong pick says why
+  // and can be changed. When every item is right, the explanation shows.
+  function renderSort(screen) {
+    const area = page.querySelector('.answer-area');
+    const order = shuffledOrder(screen.items.length);
+    area.innerHTML = `<div class="sort-list">${order.map((i) => `
+      <div class="sort-item" data-item="${i}">
+        <span class="item-name">${esc(screen.items[i].label)}</span>
+        <span class="bins">${screen.bins.map((b, bi) => `<button type="button" data-bin="${bi}">${esc(b)}</button>`).join('')}</span>
+        <span class="mark"></span>
+      </div>`).join('')}</div>`;
+    speakText = () => `${plain(screen.prompt)} ${order.map((i) => screen.items[i].label).join(', ')}.`;
+    const done = new Set();
+    area.querySelectorAll('.sort-item').forEach((row) => {
+      const item = screen.items[Number(row.dataset.item)];
+      row.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
+        row.querySelector('.why')?.remove();
+        if (Number(btn.dataset.bin) === item.bin) {
+          row.className = 'sort-item right';
+          row.querySelector('.mark').textContent = `✓ ${screen.bins[item.bin]}`;
+          row.querySelectorAll('button').forEach((b) => b.remove());
+          done.add(row.dataset.item);
+          if (done.size === screen.items.length) showExplain(screen, 'All sorted!');
+          else area.querySelector('.sort-item:not(.right) button')?.focus({ preventScroll: true });
+        } else {
+          row.className = 'sort-item wrong';
+          row.querySelector('.mark').textContent = '✗ Not this one';
+          btn.disabled = true;
+          row.insertAdjacentHTML('beforeend', `<p class="why">${rich(item.why || 'Think again.')}</p>`);
+          speakText = () => `Not quite. ${plain(item.why || 'Think again.')}`;
+        }
+      }));
+    });
+    area.querySelector('.sort-item button')?.focus({ preventScroll: true });
+  }
+
+  // Number: a fresh problem from a generator. Type the answer (the unit is optional).
+  // Wrong → show the answer and the worked steps, then a brand-new problem to try.
+  function renderNumber(screen) {
+    const area = page.querySelector('.answer-area');
+    const problem = generators[screen.gen]();
+    const word = UNITS[problem.unit].word;
+    page.querySelector('.prompt').innerHTML = rich(problem.prompt);
+    area.innerHTML = `
+      <form class="number-row">
+        <input type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+          aria-label="Your answer in ${word}" placeholder="Answer in ${word}">
+        <button type="submit" class="big check">Check</button>
+      </form>`;
+    speakText = () => plain(problem.prompt);
+    const form = area.querySelector('form');
+    const input = form.querySelector('input');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.value.trim()) return;
+      const result = checkNumber(input.value, problem.answer, problem.unit);
+      if (result.ok) {
+        input.disabled = true;
+        form.querySelector('button').disabled = true;
+        showExplain(screen);
+        return;
+      }
+      if (result.reason === 'unreadable') {
+        const fb = page.querySelector('.feedback');
+        fb.className = 'feedback bad';
+        fb.innerHTML = `<p class="verdict">I couldn’t read that.</p><p>Type just a number, like <strong>12</strong>.</p>`;
+        input.focus();
+        return;
+      }
+      input.disabled = true;
+      form.querySelector('button').disabled = true;
+      const fb = page.querySelector('.feedback');
+      const unitNote = result.reason === 'unit' ? `The number is right, but the unit is ${word}. ` : '';
+      fb.className = 'feedback bad';
+      fb.innerHTML = `
+        <p class="verdict"><span aria-hidden="true">✗</span> Not quite.</p>
+        <p>${esc(unitNote)}The answer is <strong>${problem.answer.toLocaleString('en-US')} ${esc(word)}</strong>.</p>
+        <ol class="steps-list">${problem.steps.map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
+        <button type="button" class="big continue">Try a new one</button>`;
+      speakText = () => `Not quite. ${unitNote}The answer is ${problem.answer} ${word}. ${problem.steps.join('. ')}.`;
+      const again = fb.querySelector('.continue');
+      again.addEventListener('click', () => render());
+      again.focus({ preventScroll: true });
+    });
+    input.focus({ preventScroll: true });
+  }
+
   function renderRecap(screen) {
     const area = page.querySelector('.answer-area');
     area.innerHTML = `
       <table class="recap">
-        <thead><tr><th>Word</th><th>Water picture</th><th>Unit</th></tr></thead>
+        <thead><tr>${(screen.columns || ['Word', 'Water picture', 'Unit']).map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
         <tbody>${screen.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
       </table>
       ${screen.note ? `<p class="note">${rich(screen.note)}</p>` : ''}
       <button type="button" class="big continue finish">Finish section</button>`;
-    speakText = () => `${plain(screen.prompt)} ${screen.rows.map((r) => `${r[0]}: ${r[1]}, measured in ${r[2].replace(/\s*\(.*\)/, '')}.`).join(' ')} ${plain(screen.note || '')}`;
+    speakText = () => `${plain(screen.prompt)} ${screen.rows.map((r) => `${r[0]}: ${r.slice(1).join(', ')}.`).join(' ')} ${plain(screen.note || '')}`;
     const finish = area.querySelector('.finish');
     finish.addEventListener('click', () => {
       progress.save(meta.id, { screen: section.screens.length, done: true });

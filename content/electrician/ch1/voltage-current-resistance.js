@@ -6,9 +6,14 @@
 //            `visual` shows a picture; `after` changes the picture once answered right.
 //   goal   — set a slider, then press Check. Right if the picture hits `target`; then `explain` shows.
 //            Add `hide: ['amps']` to the visual to show "?" until Check (make them work it out).
-//   recap  — a summary table and a Finish button.
+//   sort   — put each item in a bin: { bins: [...], items: [{ label, bin, why }] }.
+//   number — a fresh generated problem to type: { gen: '<name in js/generators/electric.js>' }.
+//            Wrong → the answer + worked steps, then a new problem.
+//   recap  — a summary table (`columns`, `rows`, `note`) and a Finish button.
 //
-// Visual 'flow-loop' state: volts (pump push), ohms (narrow pipe), and which sliders are unlocked.
+// Visuals (js/visuals/): 'flow-loop' (volts, ohms, lamp, hide, unlock: volts/ohms),
+// 'atom' (unlock: pick), 'electron-wire' (on, unlock: switch), 'tester' (material, unlock: material).
+// Goals on non-number targets can give a `hint` for wrong checks.
 
 export const section = {
   id: 'vcr',

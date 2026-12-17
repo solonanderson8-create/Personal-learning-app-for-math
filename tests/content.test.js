@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { course, allSections } from '../content/electrician/course.js';
-import { RANGES, ampsFor } from '../js/visuals/flow-loop.js';
+import { RANGES, ampsFor, wattsFor } from '../js/visuals/flow-loop.js';
+import { MATERIALS } from '../js/visuals/tester.js';
+import { generators } from '../js/generators/electric.js';
 
-const VISUAL_KINDS = ['flow-loop'];
-const TYPES = ['choice', 'goal', 'recap'];
+const TYPES = ['choice', 'goal', 'recap', 'sort', 'number'];
 
 test('section ids are unique', () => {
   const ids = allSections().map((s) => s.id);
@@ -17,19 +18,41 @@ test('chapter ids are unique', () => {
   assert.equal(new Set(ids).size, ids.length);
 });
 
-// Every value a slider can reach for one key, with the other key held fixed.
-function reachable(visual) {
-  const states = [];
-  const vs = visual.unlock?.includes('volts') ? stepsOf('volts') : [visual.volts];
-  const os = visual.unlock?.includes('ohms') ? stepsOf('ohms') : [visual.ohms];
-  for (const volts of vs) for (const ohms of os) states.push({ volts, ohms, amps: ampsFor(volts, ohms) });
-  return states;
-}
-function stepsOf(key) {
-  const { min, max, step } = RANGES[key];
-  const out = [];
-  for (let v = min; v <= max; v += step) out.push(v);
-  return out;
+// Every state a goal screen's controls can reach, per visual kind.
+const steps = (key) => { const { min, max, step } = RANGES[key]; const o = []; for (let v = min; v <= max; v += step) o.push(v); return o; };
+const reachable = {
+  'flow-loop': (v) => {
+    const out = [];
+    for (const volts of v.unlock?.includes('volts') ? steps('volts') : [v.volts]) {
+      for (const ohms of v.unlock?.includes('ohms') ? steps('ohms') : [v.ohms]) {
+        out.push({ volts, ohms, amps: ampsFor(volts, ohms), watts: wattsFor(volts, ohms) });
+      }
+    }
+    return out;
+  },
+  atom: (v) => (v.unlock?.includes('pick') ? [{ picked: 'outer' }, { picked: 'inner' }] : []),
+  'electron-wire': (v) => (v.unlock?.includes('switch') ? [{ on: true }, { on: false }] : []),
+  tester: (v) => (v.unlock?.includes('material')
+    ? (v.choices || Object.keys(MATERIALS)).map((m) => ({ material: m, lit: MATERIALS[m].conducts }))
+    : []),
+};
+const startState = {
+  'flow-loop': (v) => ({ volts: v.volts, ohms: v.ohms, amps: ampsFor(v.volts, v.ohms), watts: wattsFor(v.volts, v.ohms) }),
+  atom: () => ({ picked: null }),
+  'electron-wire': (v) => ({ on: !!v.on }),
+  tester: (v) => ({ material: v.material ?? null, lit: !!(v.material && MATERIALS[v.material].conducts) }),
+};
+
+function checkVisual(v, where) {
+  assert.ok(reachable[v.kind], `${where}: unknown visual kind "${v.kind}"`);
+  if (v.kind === 'flow-loop') {
+    for (const key of ['volts', 'ohms']) {
+      const { min, max } = RANGES[key];
+      assert.ok(v[key] >= min && v[key] <= max, `${where}: ${key} in range`);
+    }
+    for (const h of v.hide || []) assert.ok(['volts', 'ohms', 'amps', 'watts'].includes(h), `${where}: hide`);
+  }
+  if (v.kind === 'tester' && v.material) assert.ok(MATERIALS[v.material], `${where}: material`);
 }
 
 for (const meta of allSections().filter((s) => s.load)) {
@@ -40,18 +63,12 @@ for (const meta of allSections().filter((s) => s.load)) {
     assert.equal(section.screens.at(-1).type, 'recap', 'last screen is a recap');
 
     section.screens.forEach((sc, i) => {
-      const where = `screen ${i + 1}`;
+      const where = `${meta.id} screen ${i + 1}`;
       assert.ok(TYPES.includes(sc.type), `${where}: type`);
       assert.ok(sc.prompt?.trim(), `${where}: prompt`);
       if (sc.type !== 'recap') assert.ok(sc.explain?.trim(), `${where}: explain`);
-      if (sc.visual) {
-        assert.ok(VISUAL_KINDS.includes(sc.visual.kind), `${where}: visual kind`);
-        for (const h of sc.visual.hide || []) assert.ok(['volts', 'ohms', 'amps'].includes(h), `${where}: hide`);
-        for (const key of ['volts', 'ohms']) {
-          const { min, max } = RANGES[key];
-          assert.ok(sc.visual[key] >= min && sc.visual[key] <= max, `${where}: ${key} in range`);
-        }
-      }
+      if (sc.visual) checkVisual(sc.visual, where);
+
       if (sc.type === 'choice') {
         assert.ok(sc.options.length >= 2, `${where}: options`);
         assert.ok(Number.isInteger(sc.correct) && sc.options[sc.correct] !== undefined, `${where}: correct index`);
@@ -62,13 +79,23 @@ for (const meta of allSections().filter((s) => s.load)) {
         if (sc.after) assert.ok(sc.visual, `${where}: 'after' needs a visual`);
       }
       if (sc.type === 'goal') {
-        assert.ok(sc.visual?.unlock?.length, `${where}: goal needs an unlocked slider`);
-        const start = { volts: sc.visual.volts, ohms: sc.visual.ohms, amps: ampsFor(sc.visual.volts, sc.visual.ohms) };
-        const hit = (s) => Object.entries(sc.target).every(([k, v]) => Math.abs(s[k] - v) < 1e-9);
-        assert.ok(!hit(start), `${where}: goal is not already met at the start`);
-        assert.ok(reachable(sc.visual).some(hit), `${where}: goal can be reached with the sliders`);
+        assert.ok(sc.visual?.unlock?.length, `${where}: goal needs something to move`);
+        const hit = (s) => Object.entries(sc.target).every(([k, v]) => (typeof v === 'number' ? Math.abs(s[k] - v) < 1e-9 : s[k] === v));
+        assert.ok(!hit(startState[sc.visual.kind](sc.visual)), `${where}: goal is not already met at the start`);
+        assert.ok(reachable[sc.visual.kind](sc.visual).some(hit), `${where}: goal can be reached`);
       }
-      if (sc.type === 'recap') assert.ok(sc.rows.length > 0, `${where}: recap rows`);
+      if (sc.type === 'sort') {
+        assert.ok(sc.bins.length >= 2, `${where}: bins`);
+        assert.ok(sc.items.length >= 2, `${where}: items`);
+        for (const it of sc.items) assert.ok(sc.bins[it.bin] !== undefined && it.label, `${where}: item ${it.label}`);
+        for (let b = 0; b < sc.bins.length; b++) assert.ok(sc.items.some((it) => it.bin === b), `${where}: every bin used`);
+      }
+      if (sc.type === 'number') assert.ok(generators[sc.gen], `${where}: generator "${sc.gen}" exists`);
+      if (sc.type === 'recap') {
+        assert.ok(sc.rows.length > 0, `${where}: recap rows`);
+        const cols = (sc.columns || [1, 2, 3]).length;
+        for (const r of sc.rows) assert.equal(r.length, cols, `${where}: recap row width`);
+      }
     });
   });
 }
