@@ -50,3 +50,5 @@ themes, home-screen install.
 ## Then, one chapter per stage
 3 Circuits · 4 Switches, breakers, fuses · 5 Wire and parts · 6 How a house is wired ·
 7 Finding things in the NEC (ask the owner's state first) · 8 Apprenticeship test prep.
+
+Note: GitHub Pages sometimes skips a push. If the site doesn't update within ~5 min, push the next real change (never an empty commit) or re-run the latest 'pages build and deployment' run.
