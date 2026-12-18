@@ -60,8 +60,19 @@ Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 
 ## Stage 4 — (merged into Stage 2b) ✅
 
-## Stage 5 — Chapter 2: Safety + your meter 🔨 (planning with the owner)
-Virtual multimeter, live-dead-live, battery-only home labs, shopping list for the kit.
+## Stage 5 — Chapter 2: Safety + your meter ✅ built (v0.6.0, waiting for the owner to try it)
+✅ Owner's meter: **Kaiweets HT118E** (photo, Dec 2026). Virtual copy `js/visuals/meter.js`:
+   dial (11 spots, OFF → NCV), FUNC (V: DC/AC · Ω: ohm/beep/diode), 4 jacks (10A, mA, VΩHz%Live, COM),
+   leads, probe targets, swap probes. Red lead in an amps jack across a battery = SHORT warning.
+   Unknowns: whether the real V spot starts on AC or DC (lessons say "check the screen, FUNC if AC");
+   the real beep threshold (lessons say "roughly 30–50 Ω, check your manual"); exact jack layout (2×2 from photo).
+✅ Shock visual `js/visuals/shock.js` (OSHA round numbers) + `shock-ma` generator (milliamps).
+✅ New screen types: `order` (tap steps in order) and `lab` (type your real meter's reading; checked
+   against a believable range; skippable if no parts yet; skipped labs are not tracked yet).
+✅ 7 sections, 54 cards: Why shock hurts · Arc flash · Meet your meter · Measuring volts (+ real lab) ·
+   Continuity (+ real lab as a sort) · Live-dead-live + LOTO · Safe home labs + shopping list.
+⬜ Chapter 2 is locked until the owner passes the Chapter 1 test (by design).
+⬜ Later: track skipped labs and offer them again.
 
 ## Stage 6 — Comfort ⬜
 Session timer (12/3 default), progress map, today/this week, text size + letter spacing,

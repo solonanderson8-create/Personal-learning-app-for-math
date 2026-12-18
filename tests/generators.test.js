@@ -1,4 +1,4 @@
-// Every number generator: answers are whole, positive, and match the rule; steps end with the answer.
+// Every number generator: answers are positive with at most one decimal, and match the rule; steps end with the answer.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generators, checkNumber, UNITS } from '../js/generators/electric.js';
@@ -15,6 +15,7 @@ const RULES = {
   'ohm-ohms': ([volts, amps], a) => a === volts / amps,
   'watts-from-amps': ([volts, amps], a) => volts === 120 && a === volts * amps,
   'amps-from-watts': ([watts, volts], a) => volts === 120 && a === watts / volts,
+  'shock-ma': ([volts, ohms], a) => Math.abs(a - (volts / ohms) * 1000) < 1e-9,
 };
 
 for (const [name, gen] of Object.entries(generators)) {
@@ -22,7 +23,7 @@ for (const [name, gen] of Object.entries(generators)) {
     const rand = seeded(42);
     for (let i = 0; i < 500; i++) {
       const p = gen(rand);
-      assert.ok(Number.isInteger(p.answer) && p.answer > 0, `whole positive answer: ${p.prompt}`);
+      assert.ok(Number.isInteger(Math.round(p.answer * 10) / 1) && Math.abs(p.answer * 10 - Math.round(p.answer * 10)) < 1e-9 && p.answer > 0, `positive answer, at most 1 decimal: ${p.prompt}`);
       assert.ok(UNITS[p.unit], 'known unit');
       assert.ok(RULES[name](numbersIn(p.prompt), p.answer), `rule holds: ${p.prompt} → ${p.answer}`);
       assert.ok(p.steps.at(-1).replace(/,/g, '').endsWith(String(p.answer)), 'last step shows the answer');

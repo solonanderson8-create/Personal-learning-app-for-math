@@ -29,7 +29,7 @@ starting from the underlying principles (how and why electricity works).
 
 ## Chapters (owner-approved order, reordered Dec 2026: test prep moved up, transformers before commercial)
 1. What electricity is ✅ (atoms, conductors, voltage/current/resistance, watts, Ohm's law)
-2. Safety + your meter — shock, arc flash, live-dead-live, safe home labs
+2. Safety + your meter ✅ — shock, arc flash, live-dead-live, safe home labs. Owner's meter: Kaiweets HT118E
 3. Circuits — how a circuit works, series/parallel, open/short, overload, hot/neutral/ground, ground faults
 4. Switches, breakers, fuses, GFCI — switch types, why breakers trip, GFCI/AFCI
 5. Apprenticeship test prep — aptitude math + reading. Owner wants it "ongoing, small doses"
@@ -136,7 +136,8 @@ Build one chapter at a time. Each chapter is split into sections.
 - `js/app.js` home + router (#/, #/learn/<id>) · `js/lesson.js` screen player · `js/progress.js`
 - `js/visuals/` interactive pictures, registered by kind in `index.js`
 - `content/electrician/course.js` chapters → sections; each ready section is a file in `chN/`
-  with `screens` (types: choice, goal, recap — documented at the top of the sample section).
+  with `screens` (types: choice, goal, sort, number, order, lab, recap — documented at the top of
+  `ch1/voltage-current-resistance.js`). `js/lab.js` checks real-lab readings.
 - `plumbing.html` = the Stage 1 test page.
 - Cards: each section's `cards` (pick/type/number, documented in `js/cards.js`).
   `js/settings.js` all tunable numbers · `js/mastery.js` pure mastery rules · `js/planner.js` what Start does ·

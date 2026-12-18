@@ -9,10 +9,15 @@
 //   sort   — put each item in a bin: { bins: [...], items: [{ label, bin, why }] }.
 //   number — a fresh generated problem to type: { gen: '<name in js/generators/electric.js>' }.
 //            Wrong → the answer + worked steps, then a new problem.
+//   order  — tap steps in the right order: { items: [{ label, why }] } (why = said if tapped too early).
+//   lab    — real meter lab: { steps: [...], items: [{ label, unit, min, max, notes: [{ below, say }] }], skip }.
+//            The typed reading is checked against what that thing can really read (js/lab.js).
 //   recap  — a summary table (`columns`, `rows`, `note`) and a Finish button.
 //
 // Visuals (js/visuals/): 'flow-loop' (volts, ohms, lamp, hide, unlock: volts/ohms),
-// 'atom' (unlock: pick), 'electron-wire' (on, unlock: switch), 'tester' (material, unlock: material).
+// 'atom' (unlock: pick), 'electron-wire' (on, unlock: switch), 'tester' (material, unlock: material),
+// 'meter' (owner's Kaiweets HT118E; see js/visuals/meter.js), 'shock' (source, skin, unlock: source/skin).
+// A visual may offer hint(target) to explain a wrong Check, and lock() after a right one.
 // Goals on non-number targets can give a `hint` for wrong checks.
 
 export const section = {

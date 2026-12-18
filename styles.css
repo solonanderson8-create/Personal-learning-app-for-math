@@ -20,6 +20,26 @@
   --electron: #2f86d6;
   --nucleus: #d9534f;
   --insulator: #9aa0a6;
+  --meter-body: #2b2d31;
+  --meter-text: #f1f1f3;
+  --meter-screen: #c9d3c0;
+  --meter-digits: #1d2418;
+  --meter-orange: #e8892f;
+  --meter-grey: #a9b4c2;
+  --meter-red: #d9372b;
+  --meter-knob: #17181b;
+  --lead-red: #d9372b;
+  --lead-black: #101114;
+  --band-0: #cfd8dc;
+  --band-1: #f6e7a1;
+  --band-2: #f3b562;
+  --band-3: #e9774f;
+  --band-4: #c0392b;
+  --meter-label: #111111;
+  --meter-btn: #55585f;
+  --meter-grip: #2e3036;
+  --meter-jack: #111111;
+  --meter-com: #777777;
   --font-size: 20px;
   --letter-spacing: 0.02em;
   color-scheme: light;
@@ -46,6 +66,26 @@
     --electron: #7fb0ff;
     --nucleus: #ff7b72;
     --insulator: #7c828c;
+  --meter-body: #3a3d44;
+  --meter-text: #f1f1f3;
+  --meter-screen: #b8c4ae;
+  --meter-digits: #141a10;
+  --meter-orange: #e8892f;
+  --meter-grey: #8c97a6;
+  --meter-red: #e0483c;
+  --meter-knob: #121316;
+  --lead-red: #ff5a4c;
+  --lead-black: #9aa0a6;
+  --band-0: #4a5358;
+  --band-1: #8a7a2e;
+  --band-2: #a8692b;
+  --band-3: #b2522f;
+  --band-4: #c0392b;
+  --meter-label: #111111;
+  --meter-btn: #55585f;
+  --meter-grip: #2e3036;
+  --meter-jack: #111111;
+  --meter-com: #777777;
     color-scheme: dark;
   }
 }
@@ -331,3 +371,83 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
 .lock { margin: -4px 0 8px; }
 .test-row { font-weight: 700; }
 .steps-list { margin: 6px 0 12px; padding-left: 22px; }
+
+/* --- Meter (copy of the owner's Kaiweets HT118E) --- */
+.visual.meter { display: grid; gap: 14px; }
+.visual.meter svg { max-height: 380px; }
+@media (min-width: 700px) {
+  .visual.meter { grid-template-columns: minmax(200px, 250px) 1fr; align-items: start; }
+  .m-row { grid-template-columns: 96px 1fr; align-items: center; }
+  .shock .m-row { grid-template-columns: 70px 1fr; }
+}
+.m-body { fill: var(--meter-body); }
+.m-screen { fill: var(--meter-screen); }
+.m-digits { fill: var(--meter-digits); font-size: 44px; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.m-digits.warn { font-size: 34px; }
+.m-small { fill: var(--meter-digits); font-size: 14px; font-weight: 700; font-family: inherit; }
+.m-btn rect { fill: var(--meter-btn); }
+.m-btn.red rect { fill: var(--meter-red); }
+.m-btn text { fill: var(--meter-text); font-size: 11px; font-weight: 700; font-family: inherit; }
+.m-seg path { stroke: var(--meter-body); stroke-width: 2; }
+.m-seg.grey path { fill: var(--meter-grey); }
+.m-seg.orange path { fill: var(--meter-orange); }
+.m-seg.red path { fill: var(--meter-red); }
+.m-seg text { fill: var(--meter-label); font-size: 14px; font-weight: 700; font-family: inherit; pointer-events: none; }
+.m-seg.red text { fill: var(--meter-text); }
+.m-seg text.tiny { font-size: 10px; }
+.m-seg.on path { stroke: var(--accent); stroke-width: 4; }
+.m-seg.live { cursor: pointer; }
+.m-seg:focus { outline: none; }
+.m-seg:focus-visible path { stroke: var(--accent); stroke-width: 5; }
+.m-btn.live { cursor: pointer; }
+.m-btn.live:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+.m-knob { fill: var(--meter-knob); }
+.m-grip { fill: var(--meter-grip); }
+.m-mark { fill: var(--meter-orange); }
+.m-jack { fill: var(--meter-jack); stroke: var(--meter-red); stroke-width: 4; }
+.m-jack.com { stroke: var(--meter-com); }
+.m-jack-label { fill: var(--meter-text); font-size: 13px; font-weight: 700; font-family: inherit; }
+.m-plug.red { fill: var(--lead-red); }
+.m-plug.black { fill: var(--lead-black); stroke: var(--meter-com); stroke-width: 2; }
+.m-cable { fill: none; stroke-width: 8; stroke-linecap: round; }
+.m-cable.red { stroke: var(--lead-red); }
+.m-cable.black { stroke: var(--lead-black); }
+.meter-controls { display: grid; gap: 10px; align-content: start; }
+.m-row { display: grid; gap: 6px; }
+.m-row-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.m-row .chips { align-items: center; }
+.m-dial-now { font-weight: 700; padding: 0 6px; }
+.m-note { margin: 0; font-weight: 600; min-height: 1.2em; }
+
+/* --- Shock picture --- */
+.shock-source { fill: var(--surface); stroke: var(--pipe); stroke-width: 3; }
+.shock-slot { fill: var(--text); }
+.shock-ground { stroke: var(--pipe); stroke-width: 4; }
+.shock-person { fill: none; stroke: var(--text); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.shock-path { fill: none; stroke: var(--glow); stroke-width: 5; stroke-dasharray: 8 10; animation: flow 1s linear infinite; }
+.shock-path.strong { stroke: var(--bad); stroke-width: 8; }
+@keyframes flow { to { stroke-dashoffset: -36; } }
+@media (prefers-reduced-motion: reduce) { .shock-path { animation: none; } }
+.shock-band.b0 { fill: var(--band-0); } .shock-band.b1 { fill: var(--band-1); } .shock-band.b2 { fill: var(--band-2); }
+.shock-band.b3 { fill: var(--band-3); } .shock-band.b4 { fill: var(--band-4); }
+.shock-marker { fill: var(--text); }
+.shock-number { fill: var(--text); font-size: 22px; font-weight: 700; font-family: inherit; }
+.shock-band-name { fill: var(--text); font-size: 17px; font-weight: 700; font-family: inherit; }
+.svg-label.small { font-size: 13px; }
+
+/* --- Order + lab screens --- */
+.order-done { margin: 0 0 12px; padding-left: 1.4em; display: grid; gap: 6px; }
+.order-done li { padding: 8px 12px; border: 2px solid var(--good); background: var(--good-bg); border-radius: 12px; font-weight: 600; }
+.option.wrong { border-color: var(--bad); }
+.lab-tag { display: inline-block; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-text); margin-bottom: 8px; }
+.lab-steps { padding-left: 1.4em; margin: 0 0 14px; display: grid; gap: 6px; font-size: 1.05rem; }
+.lab-ask { font-weight: 700; margin: 0 0 6px; }
+.lab-items { margin-bottom: 12px; }
+.lab-skip { margin-top: 10px; }
+
+@media (max-height: 760px) {
+  .visual.meter svg { max-height: 300px; }
+  .meter-controls { gap: 6px; }
+  .meter-controls .chip { min-height: 42px; padding: 6px 12px; }
+  .visual.shock svg { max-height: 170px; }
+}

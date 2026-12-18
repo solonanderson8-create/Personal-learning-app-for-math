@@ -6,6 +6,7 @@ import { visuals } from './visuals/index.js';
 import { canSpeak, speak, stopSpeaking } from './speech.js';
 import * as progress from './progress.js';
 import { generators, checkNumber, UNITS } from './generators/electric.js';
+import { checkLab } from './lab.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Lesson text may use **bold**. Everything else is plain text.
@@ -89,6 +90,8 @@ export function playSection(host, meta, section, { onExit }) {
     else if (screen.type === 'recap') renderRecap(screen);
     else if (screen.type === 'sort') renderSort(screen);
     else if (screen.type === 'number') renderNumber(screen);
+    else if (screen.type === 'order') renderOrder(screen);
+    else if (screen.type === 'lab') renderLab(screen);
     window.scrollTo({ top: 0 });
   }
 
@@ -153,14 +156,16 @@ export function playSection(host, meta, section, { onExit }) {
     const fb = page.querySelector('.feedback');
     if (hit) {
       page.querySelectorAll('.visual input[type=range]').forEach((s) => { s.disabled = true; });
+      picture.lock?.();
       page.querySelector('.check').disabled = true;
       showExplain(screen, 'You did it!');
       return;
     }
     // Say which way to go, without giving the answer away.
     const [key, want] = Object.entries(screen.target)[0];
-    if (typeof want !== 'number') {
-      const msg = screen.hint || 'That’s not it. Look again.';
+    const pictureHint = picture.hint?.(screen.target);
+    if (pictureHint || typeof want !== 'number') {
+      const msg = pictureHint || screen.hint || 'That’s not it. Look again.';
       fb.className = 'feedback bad';
       fb.innerHTML = `<p class="verdict"><span aria-hidden="true">✗</span> Not yet.</p><p>${rich(msg)}</p>`;
       speakText = () => `Not yet. ${plain(msg)}`;
@@ -262,6 +267,87 @@ export function playSection(host, meta, section, { onExit }) {
       again.focus({ preventScroll: true });
     });
     input.focus({ preventScroll: true });
+  }
+
+  // Order: tap the steps in the right order. A step tapped too early says why (its `why`).
+  function renderOrder(screen) {
+    const area = page.querySelector('.answer-area');
+    const order = shuffledOrder(screen.items.length);
+    area.innerHTML = `
+      <ol class="order-done"></ol>
+      <div class="options">${order.map((i, pos) => `
+        <button type="button" class="option" data-item="${i}" data-key="${pos + 1}">
+          <span class="key">${pos + 1}</span><span>${esc(screen.items[i].label)}</span>
+        </button>`).join('')}</div>`;
+    speakText = () => `${plain(screen.prompt)} ${order.map((i, pos) => `Option ${pos + 1}: ${screen.items[i].label}.`).join(' ')}`;
+    const doneList = area.querySelector('.order-done');
+    let next = 0;
+    area.querySelectorAll('.option').forEach((btn) => btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.item);
+      const fb = page.querySelector('.feedback');
+      if (i === next) {
+        next += 1;
+        btn.remove();
+        doneList.insertAdjacentHTML('beforeend', `<li><span aria-hidden="true">✓</span> ${esc(screen.items[i].label)}</li>`);
+        fb.className = 'feedback'; fb.innerHTML = '';
+        area.querySelectorAll('.option').forEach((b) => b.classList.remove('wrong'));
+        if (next === screen.items.length) showExplain(screen, 'All in order!');
+        else area.querySelector('.option')?.focus({ preventScroll: true });
+      } else {
+        btn.classList.add('wrong');
+        const why = screen.items[i].why || 'Not yet. What has to happen first?';
+        fb.className = 'feedback bad';
+        fb.innerHTML = `<p class="verdict"><span aria-hidden="true">✗</span> Not step ${next + 1}.</p><p>${rich(why)}</p>`;
+        speakText = () => `Not step ${next + 1}. ${plain(why)}`;
+      }
+    }));
+    area.querySelector('.option')?.focus({ preventScroll: true });
+  }
+
+  // Lab: do it with your real meter and type what it shows. The app checks the number
+  // against what that thing can really read. You can skip if you don't have the parts yet.
+  function renderLab(screen) {
+    const area = page.querySelector('.answer-area');
+    let item = screen.items.length === 1 ? screen.items[0] : null;
+    area.innerHTML = `
+      <div class="lab-tag">🔧 Real lab</div>
+      <ol class="lab-steps">${screen.steps.map((st) => `<li>${rich(st)}</li>`).join('')}</ol>
+      ${screen.items.length > 1 ? `<p class="lab-ask">What did you measure?</p>
+        <div class="chips lab-items">${screen.items.map((it, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${esc(it.label)}</button>`).join('')}</div>` : ''}
+      <form class="number-row">
+        <input type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+          aria-label="What your meter says" placeholder="Your meter says…">
+        <button type="submit" class="big check">Check</button>
+      </form>
+      <button type="button" class="link-btn lab-skip">${esc(screen.skip || 'I don’t have the parts yet. Skip for now.')}</button>`;
+    speakText = () => `${plain(screen.prompt)} ${screen.steps.map((st, i) => `Step ${i + 1}: ${plain(st)}.`).join(' ')}`;
+    const fb = page.querySelector('.feedback');
+    const say = (msg) => { fb.className = 'feedback bad'; fb.innerHTML = `<p class="verdict"><span aria-hidden="true">✗</span> Check again.</p><p>${rich(msg)}</p>`; speakText = () => plain(msg); };
+    area.querySelectorAll('.lab-items .chip').forEach((b) => b.addEventListener('click', () => {
+      item = screen.items[Number(b.dataset.i)];
+      area.querySelectorAll('.lab-items .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      input.focus();
+    }));
+    const form = area.querySelector('form');
+    const input = form.querySelector('input');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!item) { say('First tap what you measured.'); return; }
+      const text = input.value.trim().toLowerCase().replace(/,/g, '');
+      if (!text) return;
+      if (/^o\.?l/.test(text)) { say('**OL** means "over limit": the number is too big for that setting. Is the dial on **mV**? Turn it to **V**.'); return; }
+      const m = text.match(/^(-?\d*\.?\d+)/);
+      if (!m) { say('Type just the number from the screen, like **9.41**.'); return; }
+      const value = Number(m[1]);
+      const r = checkLab(item, value);
+      if (!r.ok) { say(r.msg); return; }
+      input.disabled = true;
+      form.querySelector('button').disabled = true;
+      area.querySelector('.lab-skip').remove();
+      showExplain({ explain: `${r.msg} ${screen.explain}` }, `Real reading: ${value} ${item.unit}`);
+    });
+    area.querySelector('.lab-skip').addEventListener('click', advance);
+    (area.querySelector('.lab-items .chip') || input).focus({ preventScroll: true });
   }
 
   function renderRecap(screen) {

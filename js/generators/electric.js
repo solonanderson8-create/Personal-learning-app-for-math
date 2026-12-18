@@ -9,6 +9,7 @@ export const UNITS = {
   V: { word: 'volts', accept: ['v', 'volt', 'volts'] },
   Ω: { word: 'ohms', accept: ['ω', 'ohm', 'ohms', 'Ω'] },
   W: { word: 'watts', accept: ['w', 'watt', 'watts'] },
+  mA: { word: 'milliamps', accept: ['ma', 'milliamp', 'milliamps'] },
 };
 
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
@@ -16,6 +17,20 @@ const between = (lo, hi, rand) => lo + Math.floor(rand() * (hi - lo + 1));
 const num = (n) => n.toLocaleString('en-US');
 
 export const generators = {
+  // Current through a body: milliamps = volts ÷ ohms × 1,000 (OSHA skin numbers)
+  'shock-ma': (rand = Math.random) => {
+    const volts = pick([120, 240], rand);
+    const [ohms, skin] = pick([[1000, 'wet skin'], [2000, 'damp skin'], [10000, 'sweaty skin'], [100000, 'dry skin']], rand);
+    const amps = volts / ohms;
+    const mA = (volts * 1000) / ohms;
+    return {
+      prompt: `${volts} volts push through a body with ${skin} (about ${num(ohms)} ohms). How many **milliamps** flow?`,
+      answer: mA,
+      unit: 'mA',
+      steps: ['amps = volts ÷ ohms', `amps = ${volts} ÷ ${num(ohms)} = ${amps}`, 'milliamps = amps × 1,000 (1 amp = 1,000 milliamps)', `milliamps = ${num(mA)}`],
+    };
+  },
+
   // amps = volts ÷ ohms
   'ohm-amps': (rand = Math.random) => {
     const ohms = between(2, 12, rand);

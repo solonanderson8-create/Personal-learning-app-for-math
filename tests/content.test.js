@@ -5,8 +5,11 @@ import { course, allSections } from '../content/electrician/course.js';
 import { RANGES, ampsFor, wattsFor } from '../js/visuals/flow-loop.js';
 import { MATERIALS } from '../js/visuals/tester.js';
 import { generators } from '../js/generators/electric.js';
+import { DIAL, JACKS, TARGETS, read as readMeter, defaultMode } from '../js/visuals/meter.js';
+import { SOURCES, SKINS, milliamps, bandFor } from '../js/visuals/shock.js';
+import { checkLab } from '../js/lab.js';
 
-const TYPES = ['choice', 'goal', 'recap', 'sort', 'number'];
+const TYPES = ['choice', 'goal', 'recap', 'sort', 'number', 'order', 'lab'];
 
 test('section ids are unique', () => {
   const ids = allSections().map((s) => s.id);
@@ -20,7 +23,48 @@ test('chapter ids are unique', () => {
 
 // Every state a goal screen's controls can reach, per visual kind.
 const steps = (key) => { const { min, max, step } = RANGES[key]; const o = []; for (let v = min; v <= max; v += step) o.push(v); return o; };
+// The meter's starting state, as js/visuals/meter.js builds it.
+const meterStart = (v) => ({
+  dial: v.dial ?? 'off', mode: v.mode ?? defaultMode(v.dial ?? 'off'),
+  red: v.red === undefined ? 'v' : v.red, black: v.black === undefined ? 'com' : v.black,
+  target: v.target ?? 'none', flipped: !!v.flipped,
+});
+const meterFull = (s) => { const r = readMeter(s); return { ...s, value: r.value, beep: r.beep, warn: r.warn }; };
+function meterStates(v) {
+  const u = new Set(v.unlock || []);
+  const start = meterStart(v);
+  const jacks = [null, ...Object.keys(JACKS)];
+  const out = [];
+  for (const dial of u.has('dial') ? DIAL.map((d) => d.id) : [start.dial]) {
+    const modes = u.has('func') ? (DIAL.find((d) => d.id === dial).modes || [null])
+      : [dial === start.dial ? start.mode : defaultMode(dial)];
+    for (const mode of modes) {
+      for (const red of u.has('leads') ? jacks : [start.red]) {
+        for (const black of u.has('leads') ? jacks : [start.black]) {
+          if (red && red === black) continue;
+          for (const target of u.has('target') ? (v.choices || ['none', 'probes', '9v', 'aa', 'wire', 'broken', 'res']) : [start.target]) {
+            for (const flipped of u.has('flip') ? [false, true] : [start.flipped]) {
+              out.push(meterFull({ dial, mode, red, black, target, flipped }));
+            }
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+const shockState = (source, skin) => { const volts = SOURCES[source].volts; const ohms = SKINS[skin].ohms; const mA = milliamps(volts, ohms); return { source, skin, volts, ohms, mA, band: bandFor(mA).id }; };
+
 const reachable = {
+  meter: meterStates,
+  shock: (v) => {
+    const u = new Set(v.unlock || []);
+    const out = [];
+    for (const src of u.has('source') ? Object.keys(SOURCES) : [String(v.source ?? '120')]) {
+      for (const skin of u.has('skin') ? Object.keys(SKINS) : [v.skin ?? 'dry']) out.push(shockState(src, skin));
+    }
+    return out;
+  },
   'flow-loop': (v) => {
     const out = [];
     for (const volts of v.unlock?.includes('volts') ? steps('volts') : [v.volts]) {
@@ -37,6 +81,8 @@ const reachable = {
     : []),
 };
 const startState = {
+  meter: (v) => meterFull(meterStart(v)),
+  shock: (v) => shockState(String(v.source ?? '120'), v.skin ?? 'dry'),
   'flow-loop': (v) => ({ volts: v.volts, ohms: v.ohms, amps: ampsFor(v.volts, v.ohms), watts: wattsFor(v.volts, v.ohms) }),
   atom: () => ({ picked: null }),
   'electron-wire': (v) => ({ on: !!v.on }),
@@ -53,6 +99,10 @@ function checkVisual(v, where) {
     for (const h of v.hide || []) assert.ok(['volts', 'ohms', 'amps', 'watts'].includes(h), `${where}: hide`);
   }
   if (v.kind === 'tester' && v.material) assert.ok(MATERIALS[v.material], `${where}: material`);
+  if (v.kind === 'meter') {
+    if (v.dial) assert.ok(DIAL.some((d) => d.id === v.dial), `${where}: dial`);
+    for (const t of [v.target, ...(v.choices || [])].filter(Boolean)) assert.ok(TARGETS[t], `${where}: target ${t}`);
+  }
 }
 
 for (const meta of allSections().filter((s) => s.load)) {
@@ -91,6 +141,19 @@ for (const meta of allSections().filter((s) => s.load)) {
         for (let b = 0; b < sc.bins.length; b++) assert.ok(sc.items.some((it) => it.bin === b), `${where}: every bin used`);
       }
       if (sc.type === 'number') assert.ok(generators[sc.gen], `${where}: generator "${sc.gen}" exists`);
+      if (sc.type === 'order') {
+        assert.ok(sc.items.length >= 3, `${where}: order needs 3+ steps`);
+        for (const it of sc.items) assert.ok(it.label && it.why, `${where}: each step needs a label and a why`);
+      }
+      if (sc.type === 'lab') {
+        assert.ok(sc.steps.length >= 2, `${where}: lab steps`);
+        for (const it of sc.items) {
+          assert.ok(it.label && it.unit && it.min < it.max, `${where}: lab item ${it.label}`);
+          assert.ok(it.notes.at(-1).below >= it.max, `${where}: lab notes cover up to max`);
+          for (let x = it.min; x <= it.max; x += (it.max - it.min) / 50) assert.ok(checkLab(it, x).ok, `${where}: ${it.label} ${x}`);
+          assert.ok(!checkLab(it, it.max + 1).ok && !checkLab(it, -1).ok && !checkLab(it, it.min / 2).ok, `${where}: lab rejects bad readings`);
+        }
+      }
       if (sc.type === 'recap') {
         assert.ok(sc.rows.length > 0, `${where}: recap rows`);
         const cols = (sc.columns || [1, 2, 3]).length;
