@@ -205,3 +205,18 @@ test('every ready section has resource entries', async () => {
     for (const st of r.steps || []) assert.ok(st.title && st.steps.length >= 2, `${meta.id}: steps`);
   }
 });
+
+// --- cards.json for the Home Screen widget ------------------------------------
+import { readFileSync } from 'node:fs';
+import { buildCards } from '../tools/build-cards.js';
+
+test('cards.json is up to date and every widget card is valid (run: npm run cards)', async () => {
+  const want = await buildCards();
+  const have = JSON.parse(readFileSync(new URL('../cards.json', import.meta.url), 'utf8'));
+  assert.deepEqual(have, want, 'cards.json is out of date: run npm run cards');
+  for (const c of want.cards) {
+    assert.equal(c.o.length, 4, `${c.id}: 4 options`);
+    assert.equal(new Set(c.o).size, 4, `${c.id}: options repeat`);
+    assert.ok(c.a >= 0 && c.a < 4, `${c.id}: answer index`);
+  }
+});
