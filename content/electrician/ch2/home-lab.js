@@ -68,6 +68,17 @@ export const section = {
       note: 'Home Depot has the batteries and usually alligator test leads. A battery holder may be online only. Chapter 3 will add a few small parts (bulbs, resistors), and I’ll list them then.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Home lab limit', meaning: 'Small batteries only, about 12 V or less. Never a panel or an outlet.' },
+      { term: 'Car battery', meaning: 'Only 12 V, but hundreds of amps into a short. Not for home labs.' },
+      { term: 'Shorted 9 V battery', meaning: 'Gets hot. Keep it away from coins and keys; tape the ends.' },
+    ],
+    steps: [
+      { title: 'Lab habits', steps: ['Check the leads for cracks', 'Set the dial before the probes touch anything', 'Lift the probes before turning the dial', 'Red lead back in VΩ when done', 'Dial to OFF'] },
+    ],
+  },
   cards: [
     { id: 'home-lab.limit', type: 'pick', prompt: 'Home labs use at most…', options: ['Small batteries, about 12 V or less', '120 V from the wall', '240 V', 'Whatever the meter reads'], correct: 0 },
     { id: 'home-lab.car', type: 'pick', prompt: 'Why is a 12 V car battery NOT for home labs?', options: ['It can push hundreds of amps into a short', 'It is AC', 'Its voltage is deadly', 'It has no terminals'], correct: 0 },

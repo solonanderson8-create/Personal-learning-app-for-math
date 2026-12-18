@@ -82,6 +82,20 @@ export const section = {
       note: 'Power joins in too: watts = volts × amps, written **P = E × I**.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'E', meaning: 'Voltage (the push), in volts.' },
+      { term: 'I', meaning: 'Current (the flow), in amps.' },
+      { term: 'R', meaning: 'Resistance, in ohms.' },
+      { term: 'Ohm’s law triangle', meaning: '**E** on top, **I** and **R** underneath. Cover the one you want: what’s left shows the maths.' },
+    ],
+    formulas: [
+      { name: 'Find amps', formula: 'amps = volts ÷ ohms   (I = E ÷ R)', example: '12 V ÷ 4 Ω = 3 A' },
+      { name: 'Find volts', formula: 'volts = amps × ohms   (E = I × R)', example: '2 A × 6 Ω = 12 V' },
+      { name: 'Find ohms', formula: 'ohms = volts ÷ amps   (R = E ÷ I)', example: '12 V ÷ 3 A = 4 Ω' },
+    ],
+  },
   cards: [
     { id: 'ohms-law.find-amps', type: 'number', gen: 'ohm-amps' },
     { id: 'ohms-law.find-volts', type: 'number', gen: 'ohm-volts' },

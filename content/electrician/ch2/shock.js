@@ -99,6 +99,21 @@ export const section = {
       note: 'Amps hurt, volts push. Dry skin ≈ 100,000 Ω, wet skin ≈ 1,000 Ω. You become the loop when you touch live and ground.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Milliamp (mA)', meaning: 'A thousandth of an amp. 1 A = 1,000 mA.' },
+      { term: 'What hurts', meaning: 'Current (amps) through your body. Volts are only the push.' },
+      { term: 'Becoming the loop', meaning: 'Touch live **and** ground (or two wires) and current flows through you. One wire alone: no loop (the bird on the line).' },
+      { term: 'Skin resistance', meaning: 'Dry ≈ 100,000 Ω. Wet ≈ 1,000 Ω. Rough OSHA numbers; bodies differ.' },
+    ],
+    formulas: [
+      { name: 'Current through a body', formula: 'milliamps = volts ÷ ohms × 1,000', example: '120 V ÷ 1,000 Ω = 0.12 A = 120 mA' },
+    ],
+    steps: [
+      { title: 'Current through the body (rough, OSHA)', steps: ['Under 1 mA: can’t feel it', '1–5 mA: tingle', '5–10 mA: painful shock', '10–50 mA: muscles lock, can’t let go', 'Over 50 mA: can stop breathing and the heart'] },
+    ],
+  },
   cards: [
     { id: 'shock.what-hurts', type: 'pick', prompt: 'What actually hurts you in a shock?', options: ['Current (amps) through the body', 'Voltage alone', 'The wire colour', 'The breaker size'], correct: 0 },
     { id: 'shock.loop', type: 'pick', prompt: 'A bird on one live wire is safe because…', options: ['It is not part of a loop', 'Birds don’t conduct', 'The wire is off', 'Feathers are metal'], correct: 0 },

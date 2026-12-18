@@ -86,6 +86,16 @@ export const section = {
       note: 'You can build this tester at home in Chapter 2: a 9-volt battery, a small bulb and two wires. Batteries only.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Conductor', meaning: 'Lets electrons flow. Metals: copper, aluminum, steel.' },
+      { term: 'Insulator', meaning: 'Blocks electron flow. Rubber, plastic, glass, dry wood, air.' },
+      { term: 'Wire insulation', meaning: 'The plastic coat. Keeps the current inside the copper (and out of you).' },
+      { term: 'Water', meaning: 'Tap water and rain **conduct** (dissolved minerals). Wet = more danger.' },
+      { term: 'Your body', meaning: 'A conductor. Treat every wire as live until tested.' },
+    ],
+  },
   cards: [
     { id: 'conductors.conductor-word', type: 'type', prompt: 'A material that lets electrons flow is a…', answer: 'conductor' },
     { id: 'conductors.insulator-word', type: 'type', prompt: 'A material that blocks electrons is an…', answer: 'insulator' },

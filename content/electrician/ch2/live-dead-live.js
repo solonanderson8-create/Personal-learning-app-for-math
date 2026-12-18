@@ -108,6 +108,20 @@ export const section = {
       note: 'Rules: NFPA 70E (Article 120) and OSHA 1910.147. I paraphrased them. Check the real text, and know I can be wrong.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Test before you touch', meaning: 'Breaker labels are often wrong. Prove it dead every time.' },
+      { term: 'Known live source', meaning: 'Something you know has voltage: a battery, or a proving unit.' },
+      { term: 'Proving unit', meaning: 'A small box that makes a known voltage to check your meter.' },
+      { term: 'Lockout/tagout (LOTO)', meaning: 'Your lock and your name tag on the breaker. Only you remove it. OSHA 29 CFR 1910.147.' },
+      { term: 'Locked ≠ dead', meaning: 'Wrong breaker or a second circuit in the box. Still test.' },
+    ],
+    steps: [
+      { title: 'Live-dead-live', steps: ['Test the meter on a known live source: it shows volts', 'Test the circuit: it should show 0', 'Test the known live source again: it shows volts', 'If step 3 fails, the 0 meant nothing. Fix the meter and start over'] },
+      { title: 'Lockout/tagout', steps: ['Tell the people affected', 'Switch the breaker off', 'Put your lock and tag on', 'Prove it dead: live-dead-live', 'Do the work', 'Everyone clear, then remove your own lock'] },
+    ],
+  },
   cards: [
     { id: 'live-dead-live.order', type: 'pick', prompt: 'The live-dead-live order is…', options: ['Known live → circuit → known live', 'Circuit → known live → circuit', 'Circuit only', 'Known live → circuit'], correct: 0 },
     { id: 'live-dead-live.why-last', type: 'pick', prompt: 'Why test the known live source again at the end?', options: ['To prove the meter didn’t fail during the test', 'To use up time', 'To charge the meter', 'It isn’t needed'], correct: 0 },

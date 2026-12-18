@@ -91,6 +91,19 @@ export const section = {
       note: 'Ohms and continuity: **dead circuits only**.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Continuity', meaning: 'An unbroken path. Like blowing through a straw to check it isn’t blocked.' },
+      { term: 'Beep •)))', meaning: 'Continuity mode beeps for a near-perfect path (roughly under 30–50 Ω; check your manual).' },
+      { term: 'Ohms (Ω) mode', meaning: 'Shows the exact resistance number.' },
+      { term: 'Tolerance', meaning: 'How far a part may be from its label. A 100 Ω resistor reading 99.6 Ω is fine.' },
+      { term: 'Dead circuits only', meaning: 'Ohms and beep use the meter’s own tiny current. Never use them on anything live.' },
+    ],
+    steps: [
+      { title: 'Continuity test', steps: ['Dial to Ω, press FUNC until •)))', 'Touch the probes together: it must beep (test the tester)', 'Make sure the thing is dead (no power)', 'Probe each end', 'Beep = path. OL, no beep = broken'] },
+    ],
+  },
   cards: [
     { id: 'continuity.word', type: 'type', prompt: 'A test for an unbroken path is called a … test', answer: 'continuity' },
     { id: 'continuity.beep', type: 'pick', prompt: 'In continuity mode, a beep means…', options: ['There is a good path', 'There is voltage', 'The battery is low', 'The wire is broken'], correct: 0 },

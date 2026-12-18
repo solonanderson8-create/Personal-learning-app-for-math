@@ -138,6 +138,8 @@ Build one chapter at a time. Each chapter is split into sections.
 - `content/electrician/course.js` chapters → sections; each ready section is a file in `chN/`
   with `screens` (types: choice, goal, sort, number, order, lab, recap — documented at the top of
   `ch1/voltage-current-resistance.js`). `js/lab.js` checks real-lab readings.
+- Resource page `js/reference.js` (#/reference): each section's `reference` { terms, formulas, steps }
+  shows once its lesson is finished (owner's choice). Every new section needs one (tests check).
 - `plumbing.html` = the Stage 1 test page.
 - Cards: each section's `cards` (pick/type/number, documented in `js/cards.js`).
   `js/settings.js` all tunable numbers · `js/mastery.js` pure mastery rules · `js/planner.js` what Start does ·

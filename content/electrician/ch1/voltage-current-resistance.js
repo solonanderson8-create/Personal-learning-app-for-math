@@ -132,6 +132,15 @@ export const section = {
       note: 'The water picture is not perfect. A wire is like a pipe that is already full: the push moves all the electrons at once.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Voltage (V)', meaning: 'The **push**, measured in **volts**. The battery is the pump.' },
+      { term: 'Current (I)', meaning: 'The **flow**, measured in **amps (A)**.' },
+      { term: 'Resistance (R)', meaning: 'What **holds back** the flow, measured in **ohms (Ω)**. Like a narrow pipe.' },
+      { term: 'Long, thin wire', meaning: 'More resistance, like a long skinny straw. Big loads need thick wire.' },
+    ],
+  },
   cards: [
     { id: 'vcr.push-word', type: 'type', prompt: 'The push that moves electrons is called…', answer: 'voltage' },
     { id: 'vcr.flow-word', type: 'type', prompt: 'The flow of electrons is called…', answer: 'current' },

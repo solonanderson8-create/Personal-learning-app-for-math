@@ -82,6 +82,18 @@ export const section = {
       note: 'Kilo means 1,000: 1 kilowatt = 1,000 watts.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Power (W)', meaning: 'How much work electricity does, measured in **watts**.' },
+      { term: 'Kilowatt (kW)', meaning: '1,000 watts. Kilo means 1,000.' },
+      { term: 'Kilowatt-hour (kWh)', meaning: '1,000 watts for 1 hour. What the electric bill counts.' },
+    ],
+    formulas: [
+      { name: 'Power', formula: 'watts = volts × amps   (P = E × I)', example: '120 V × 10 A = 1,200 W' },
+      { name: 'Amps from watts', formula: 'amps = watts ÷ volts   (I = P ÷ E)', example: '1,800 W ÷ 120 V = 15 A' },
+    ],
+  },
   cards: [
     { id: 'watts.unit-word', type: 'type', prompt: 'Power is measured in…', answer: 'watts', accept: ['watt'] },
     { id: 'watts.rule', type: 'pick', prompt: 'Which rule gives power?', options: ['watts = volts × amps', 'watts = volts ÷ amps', 'watts = volts + amps', 'watts = amps ÷ volts'], correct: 0 },

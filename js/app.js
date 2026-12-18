@@ -13,6 +13,7 @@ import * as store from './store.js';
 import * as M from './mastery.js';
 import { nextStep, unlockedChapters, testReady } from './planner.js';
 import { runPractice, runReview, runTest } from './cardplayer.js';
+import { renderReference } from './reference.js';
 
 const $ = (sel) => document.querySelector(sel);
 const view = $('#view');
@@ -141,6 +142,7 @@ function renderHome() {
       <span class="start-what">${esc(startLabel(step))}</span>
     </button>
     <p class="counts">Today: <strong>${c.today}</strong> cards · This week: <strong>${c.week}</strong></p>
+    <a href="#/reference" class="ref-link">📖 Resources: terms, formulas, steps</a>
 
     <h2 class="course-title">${esc(course.title)}</h2>
     ${course.chapters.map((ch, i) => {
@@ -256,6 +258,7 @@ function route() {
   // Leaving a running lesson or card screen (browser back, or a link) closes it and goes home.
   if (current) { const c = current; current = null; c.exit?.(); return; }
   if (hit) hit[1](location.hash.match(hit[0]));
+  else if (location.hash.startsWith('#/reference')) renderReference(view);
   else renderHome();
 }
 window.addEventListener('hashchange', route);
@@ -265,6 +268,6 @@ onUser(async (user) => {
     flush();
     try { await Promise.all([progress.pullFromCloud(), store.pullFromCloud()]); } catch { /* offline: local copy is fine */ }
   }
-  if (!busyHash()) renderHome();
+  if (!busyHash() && !location.hash.startsWith('#/reference')) renderHome();
 });
 route();

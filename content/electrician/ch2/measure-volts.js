@@ -100,6 +100,19 @@ export const section = {
       note: 'Batteries are DC. Wall power is AC.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'DC', meaning: 'Direct current: one direction. Batteries.' },
+      { term: 'AC', meaning: 'Alternating current: back and forth. Wall power.' },
+      { term: 'OL', meaning: 'Over limit: too big for this setting (or, on ohms, no path).' },
+      { term: 'Minus sign', meaning: 'Probes are swapped: red is on −. Harmless on DC.' },
+      { term: 'Nominal', meaning: 'The rounded label value. A fresh "9 V" battery reads about 9.4–9.6 V.' },
+    ],
+    steps: [
+      { title: 'Measure DC volts', steps: ['Black lead into COM, red into VΩHz%Live', 'Dial to V', 'Screen says DC (press FUNC if it says AC)', 'Red probe on +, black on −', 'Read it. Turn the dial to OFF when done'] },
+    ],
+  },
   cards: [
     { id: 'measure-volts.dial', type: 'pick', prompt: 'To measure a battery, the dial goes on…', options: ['V', 'Ω', 'mA', 'NCV'], correct: 0 },
     { id: 'measure-volts.dc', type: 'type', prompt: 'Batteries make (2 letters)… current', answer: 'dc' },

@@ -74,6 +74,11 @@ Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 ⬜ Chapter 2 is locked until the owner passes the Chapter 1 test (by design).
 ⬜ Later: track skipped labs and offer them again.
 
+## Stage 5b — Resource page ✅ built (v0.7.0)
+✅ 📖 Resources button on home → terms, formulas (with a worked example) and step lists from every
+   section whose lesson is finished; grouped by chapter; search; read-aloud per section;
+   "Open the lesson" link on each. Owner chose: entries appear after the lesson (not after the test).
+
 ## Stage 6 — Comfort ⬜
 Session timer (12/3 default), progress map, today/this week, text size + letter spacing,
 themes, home-screen install.

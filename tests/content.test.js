@@ -191,3 +191,17 @@ test('every ready section has a valid flashcard deck', async () => {
     }
   }
 });
+
+// --- Resource page entries ---------------------------------------------------
+test('every ready section has resource entries', async () => {
+  for (const meta of allSections().filter((s) => s.load)) {
+    const { section } = await meta.load();
+    const r = section.reference;
+    assert.ok(r, `${meta.id}: needs a reference block`);
+    const n = (r.terms || []).length + (r.formulas || []).length + (r.steps || []).length;
+    assert.ok(n >= 3, `${meta.id}: at least 3 entries`);
+    for (const t of r.terms || []) assert.ok(t.term && t.meaning, `${meta.id}: term`);
+    for (const f of r.formulas || []) assert.ok(f.name && f.formula && f.example, `${meta.id}: formula`);
+    for (const st of r.steps || []) assert.ok(st.title && st.steps.length >= 2, `${meta.id}: steps`);
+  }
+});

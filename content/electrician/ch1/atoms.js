@@ -94,6 +94,17 @@ export const section = {
       note: 'Copper has one loose outer electron. That one electron is why copper makes great wire.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Atom', meaning: 'The tiny building block of everything.' },
+      { term: 'Electron', meaning: 'A tiny **negative (−)** particle. The loose ones can move from atom to atom.' },
+      { term: 'Proton', meaning: 'A **positive (+)** particle in the middle of the atom.' },
+      { term: 'Nucleus', meaning: 'The centre of an atom (protons live here).' },
+      { term: 'Free electron', meaning: 'Copper’s loose outer electron. It hops along the wire.' },
+      { term: 'Current', meaning: 'Electrons moving along a wire. Like marbles in a full tube: push one in, one pops out the far end at once.' },
+    ],
+  },
   cards: [
     { id: 'atoms.electron-charge', type: 'pick', prompt: 'What charge does an **electron** have?', options: ['Negative (−)', 'Positive (+)', 'No charge', 'It keeps changing'], correct: 0 },
     { id: 'atoms.proton-charge', type: 'pick', prompt: 'What charge does a **proton** have?', options: ['Positive (+)', 'Negative (−)', 'No charge', 'It keeps changing'], correct: 0 },

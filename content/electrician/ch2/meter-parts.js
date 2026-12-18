@@ -95,6 +95,17 @@ export const section = {
       ],
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'COM', meaning: 'The jack for the **black** lead. Always.' },
+      { term: 'VΩHz%Live', meaning: 'The jack for the **red** lead: volts, ohms, beep.' },
+      { term: '10A and mA jacks', meaning: 'Only for measuring amps (later). Red left here + a battery = short, blown fuse.' },
+      { term: 'FUNC', meaning: 'Switches modes: on V, DC ↔ AC. On Ω: ohms → beep → diode.' },
+      { term: 'HOLD', meaning: 'Freezes the screen. A frozen number is **not live**.' },
+      { term: 'CAT rating', meaning: 'How big a surge the meter survives. Yours: CAT III 1000 V / CAT IV 600 V.' },
+    ],
+  },
   cards: [
     { id: 'meter-parts.com', type: 'type', prompt: 'The black lead always goes in the jack called…', answer: 'com' },
     { id: 'meter-parts.red', type: 'pick', prompt: 'For volts, ohms and continuity, the red lead goes in…', options: ['VΩHz%Live', '10A', 'mA', 'COM'], correct: 0 },

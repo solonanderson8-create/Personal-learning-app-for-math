@@ -94,6 +94,17 @@ export const section = {
       note: 'Best protection: power off and proven off. PPE is the backup.',
     },
   ],
+  // Resource page entries (show once the lesson is finished).
+  reference: {
+    terms: [
+      { term: 'Short circuit', meaning: 'A shortcut with almost no resistance. Current skips the load and jumps very high.' },
+      { term: 'Arc flash', meaning: 'Current jumping through air in a blinding blast. Up to about 35,000 °F.' },
+      { term: 'Arc blast', meaning: 'The pressure wave and flying melted metal from an arc flash.' },
+      { term: 'PPE', meaning: 'Personal protective equipment: arc-rated clothes, face shield, rated gloves.' },
+      { term: 'NFPA 70E', meaning: 'The workplace electrical safety rules (a different book from the NEC).' },
+      { term: 'Rings and watches', meaning: 'Take them off: metal across live parts makes a short and burns.' },
+    ],
+  },
   cards: [
     { id: 'arc-flash.short', type: 'type', prompt: 'A shortcut path with almost no resistance is a short…', answer: 'circuit' },
     { id: 'arc-flash.amps', type: 'pick', prompt: 'In a short, the resistance is nearly zero, so the current…', options: ['Jumps very high', 'Drops to zero', 'Stays the same', 'Turns to AC'], correct: 0 },
