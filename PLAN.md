@@ -69,7 +69,7 @@ Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 ✅ Shock visual `js/visuals/shock.js` (OSHA round numbers) + `shock-ma` generator (milliamps).
 ✅ New screen types: `order` (tap steps in order) and `lab` (type your real meter's reading; checked
    against a believable range; skippable if no parts yet; skipped labs are not tracked yet).
-✅ 7 sections, 54 cards: Why shock hurts · Arc flash · Meet your meter · Measuring volts (+ real lab) ·
+✅ 7 sections, 57 cards: Why shock hurts · Arc flash · Meet your meter · Measuring volts (+ real lab) ·
    Continuity (+ real lab as a sort) · Live-dead-live + LOTO · Safe home labs + shopping list.
 ⬜ Chapter 2 is locked until the owner passes the Chapter 1 test (by design).
 ⬜ Later: track skipped labs and offer them again.
