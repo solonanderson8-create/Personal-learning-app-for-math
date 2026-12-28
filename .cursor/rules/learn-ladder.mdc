@@ -1,0 +1,8 @@
+---
+description: Learn Ladder project rules (always on)
+alwaysApply: true
+---
+Before any work, read AGENTS.md, then CLAUDE.md (full standing rules, still in force), then PLAN.md.
+The owner has dyslexia and ADHD and cannot code: short plain messages, one step per line, mechanical analogies, be honest.
+Every publish: npm run cards (if content changed), npm test (0 failures), bump js/version.js, commit to main.
+Never commit private data. No GitHub Actions workflows. Never copy NEC text.
