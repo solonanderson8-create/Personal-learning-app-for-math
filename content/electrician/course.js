@@ -102,7 +102,15 @@ export const course = {
         { id: 'grounding', title: 'Grounding and bonding', load: () => import('./ch8/grounding.js') },
       ],
     },
-    { id: 'ch9', title: 'Changing voltage: transformers and power supplies', sections: [] },
+    {
+      id: 'ch9',
+      title: 'Changing voltage: transformers and power supplies',
+      sections: [
+        { id: 'transformer-basics', title: 'How a transformer works', load: () => import('./ch9/transformer-basics.js') },
+        { id: 'turns-ratio', title: 'Turns ratio and amps', load: () => import('./ch9/turns-ratio.js') },
+        { id: 'power-supplies', title: 'Power supplies: AC to DC', load: () => import('./ch9/power-supplies.js') },
+      ],
+    },
     { id: 'ch10', title: 'Commercial wiring', sections: [] },
     { id: 'ch11', title: 'Motors, relays and controls', sections: [] },
     { id: 'ch12', title: 'Enclosures and control panels', sections: [] },
