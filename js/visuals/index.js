@@ -5,6 +5,7 @@ import * as electronWire from './electron-wire.js';
 import * as tester from './tester.js';
 import * as meter from './meter.js';
 import * as shock from './shock.js';
+import * as circuit from './circuit.js';
 
 export const visuals = {
   'flow-loop': flowLoop,
@@ -13,4 +14,5 @@ export const visuals = {
   tester,
   meter,
   shock,
+  circuit,
 };

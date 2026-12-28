@@ -1,0 +1,85 @@
+// Chapter 3, section 4: parallel circuits. Many paths, full push each, currents add.
+
+export const section = {
+  id: 'parallel',
+  title: 'Parallel circuits',
+  screens: [
+    {
+      type: 'choice',
+      prompt: 'You unplug the TV. The lamp in the same room stays on. Why?',
+      options: ['Each outlet has its own path back to the panel', 'The lamp has a battery', 'The TV was in series'],
+      correct: 0,
+      why: { 1: 'Lamps don’t have backup batteries.', 2: 'If it were series, unplugging it would kill the lamp.' },
+      explain: 'Houses are wired in **parallel**: each load gets its own branch, like rungs on a ladder.',
+    },
+    {
+      type: 'goal',
+      prompt: 'Make this circuit **parallel**, then break a bulb. Keep the other one lit.',
+      visual: { kind: 'circuit', layout: 'series', n: 2, closed: true, unlock: ['layout', 'break'] },
+      target: { layout: 'parallel', broken: 1, lit: 1 },
+      hint: 'Two steps: tap **Series → make parallel**, then **Break a bulb** once (bulb 1).',
+      explain: 'In parallel, a broken bulb only opens **its own** branch. The rest keep working.',
+    },
+    {
+      type: 'goal',
+      prompt: 'Parallel: add bulbs until **2 amps** flow from the battery.',
+      visual: { kind: 'circuit', layout: 'parallel', n: 1, closed: true, unlock: ['add'] },
+      target: { amps: 2 },
+      explain: 'Each branch takes its own 0.5 A, and they **add up**: 4 × 0.5 = 2 A. More branches = more total current. Remember this for overloads.',
+    },
+    {
+      type: 'choice',
+      prompt: 'In parallel, each bulb gets…',
+      options: ['The full battery voltage', 'Half the voltage', 'No voltage'],
+      correct: 0,
+      why: { 1: 'That is series (shared push).', 2: 'They are lit, so they have voltage.' },
+      explain: 'Each branch connects straight across the source, so each gets the **full** push. Every outlet in a house gets about 120 V.',
+    },
+    {
+      type: 'choice',
+      prompt: 'Two 12 Ω resistors in parallel. Total resistance?',
+      options: ['6 Ω', '24 Ω', '12 Ω'],
+      correct: 0,
+      why: { 1: '24 is series. Parallel gives more paths, so LESS resistance.', 2: 'A second path makes it easier, not the same.' },
+      explain: 'More paths = less total resistance, like opening a second checkout lane. Equal ones: divide by how many. 12 ÷ 2 = 6 Ω.',
+    },
+    { type: 'number', prompt: 'Equal resistors in parallel.', gen: 'parallel-equal', explain: 'Total = one resistor ÷ how many.' },
+    { type: 'number', prompt: 'Two different resistors in parallel: product over sum.', gen: 'parallel-two', explain: '(A × B) ÷ (A + B).' },
+    { type: 'number', prompt: 'Real life: loads on one kitchen circuit. Add the amps.', gen: 'branch-amps', explain: 'Parallel branches: the currents add up at the breaker.' },
+    {
+      type: 'recap',
+      prompt: 'Recap',
+      columns: ['', 'Series', 'Parallel'],
+      rows: [
+        ['Paths', 'One', 'Many (ladder rungs)'],
+        ['Volts', 'Shared', 'Full at each'],
+        ['Current', 'Same everywhere', 'Adds up'],
+        ['Resistance', 'Adds up', 'Goes down'],
+        ['One break', 'All stop', 'Only that branch'],
+      ],
+      note: 'House outlets and lights: parallel.',
+    },
+  ],
+  reference: {
+    terms: [
+      { term: 'Parallel', meaning: 'Each load on its own branch, like ladder rungs. Each gets the full voltage.' },
+      { term: 'Branch', meaning: 'One path in a parallel circuit.' },
+    ],
+    formulas: [
+      { name: 'Parallel, equal', formula: 'R total = R ÷ how many', example: '3 × 12 Ω in parallel = 4 Ω' },
+      { name: 'Parallel, two', formula: 'R total = (A × B) ÷ (A + B)', example: '(6 × 3) ÷ (6 + 3) = 2 Ω' },
+      { name: 'Parallel current', formula: 'I total = I1 + I2 + I3 …', example: '5 A + 7 A = 12 A at the breaker' },
+    ],
+  },
+  cards: [
+    { id: 'parallel.word', type: 'type', prompt: 'Loads each on their own branch are wired in …', answer: 'parallel' },
+    { id: 'parallel.break', type: 'pick', prompt: 'In parallel, one bulb breaks. The others…', options: ['Stay on', 'All go out', 'Get dimmer', 'Short out'], correct: 0 },
+    { id: 'parallel.volts', type: 'pick', prompt: 'In parallel, each load gets…', options: ['The full source voltage', 'Half the voltage', 'A share of the voltage', 'No voltage'], correct: 0 },
+    { id: 'parallel.current', type: 'pick', prompt: 'In parallel, the branch currents…', options: ['Add up', 'Are all zero', 'Cancel out', 'Are shared'], correct: 0 },
+    { id: 'parallel.ohms', type: 'pick', prompt: 'Adding a branch in parallel makes total resistance…', options: ['Go down', 'Go up', 'Stay the same', 'Double'], correct: 0 },
+    { id: 'parallel.equal', type: 'number', gen: 'parallel-equal' },
+    { id: 'parallel.two', type: 'number', gen: 'parallel-two' },
+    { id: 'parallel.branch', type: 'number', gen: 'branch-amps' },
+    { id: 'parallel.house', type: 'pick', prompt: 'House outlets are wired in…', options: ['Parallel', 'Series', 'A single loop', 'Reverse'], correct: 0 },
+  ],
+};

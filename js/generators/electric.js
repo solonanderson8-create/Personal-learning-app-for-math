@@ -10,6 +10,10 @@ export const UNITS = {
   Ω: { word: 'ohms', accept: ['ω', 'ohm', 'ohms', 'Ω'] },
   W: { word: 'watts', accept: ['w', 'watt', 'watts'] },
   mA: { word: 'milliamps', accept: ['ma', 'milliamp', 'milliamps'] },
+  ft: { word: 'feet', accept: ['ft', 'foot', 'feet'] },
+  VA: { word: 'volt-amps', accept: ['va', 'volt-amps', 'voltamps', 'volt-amperes'] },
+  pct: { word: 'percent', accept: ['%', 'percent', 'pct'] },
+  n: { word: '', accept: [] },
 };
 
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
@@ -102,6 +106,161 @@ export const generators = {
 // Checks a typed answer like "6", "6 A", "6amps", "1,200 W".
 // Returns { ok, reason } — reason is 'number' (wrong number), 'unit' (right number, wrong unit),
 // or 'unreadable'. The unit may be left off; if typed, it must be the right one.
+// Chapter 3+ generators (series/parallel, breakers, test-prep math, transformers, 3-phase, motors).
+const R = (rand, list) => pick(list, rand);
+Object.assign(generators, {
+  // series: total ohms = add them up
+  'series-ohms': (rand = Math.random) => {
+    const parts = Array.from({ length: between(2, 3, rand) }, () => between(2, 30, rand));
+    const total = parts.reduce((a, b) => a + b, 0);
+    return {
+      prompt: `Resistors of ${parts.join(', ')} ohms are wired in **series**. What is the total resistance in **ohms**?`,
+      answer: total, unit: 'Ω',
+      steps: ['Series: one path, so the resistances add up', `total = ${parts.join(' + ')}`, `total = ${total}`],
+    };
+  },
+  // series current: amps = volts ÷ (R1 + R2)
+  'series-amps': (rand = Math.random) => {
+    const amps = between(1, 4, rand); const r1 = between(1, 6, rand); const r2 = between(1, 6, rand);
+    const volts = amps * (r1 + r2);
+    return {
+      prompt: `A ${volts}-volt battery feeds ${r1} Ω and ${r2} Ω in **series**. How many **amps** flow?`,
+      answer: amps, unit: 'A',
+      steps: ['Series: add the resistances first', `total = ${r1} + ${r2} = ${r1 + r2} Ω`, `amps = volts ÷ ohms = ${volts} ÷ ${r1 + r2}`, `amps = ${amps}`],
+    };
+  },
+  // parallel, equal resistors: total = R ÷ count
+  'parallel-equal': (rand = Math.random) => {
+    const count = between(2, 5, rand); const each = count * between(2, 12, rand);
+    return {
+      prompt: `${count} equal resistors of ${each} ohms each are wired in **parallel**. What is the total resistance in **ohms**?`,
+      answer: each / count, unit: 'Ω',
+      steps: ['Parallel, all equal: total = one resistor ÷ how many', `total = ${each} ÷ ${count}`, `total = ${each / count}`],
+    };
+  },
+  // parallel, two resistors: product over sum (numbers picked to come out whole)
+  'parallel-two': (rand = Math.random) => {
+    const [a, b] = R(rand, [[6, 3], [12, 6], [4, 12], [20, 5], [10, 15], [30, 6], [12, 4], [24, 8], [6, 12], [60, 20]]);
+    const t = (a * b) / (a + b);
+    return {
+      prompt: `${a} Ω and ${b} Ω are wired in **parallel**. What is the total resistance in **ohms**?`,
+      answer: t, unit: 'Ω',
+      steps: ['Two in parallel: total = (A × B) ÷ (A + B)', `total = (${a} × ${b}) ÷ (${a} + ${b}) = ${a * b} ÷ ${a + b}`, `total = ${t}`],
+    };
+  },
+  // parallel loads on one 120 V circuit: add the branch amps
+  'branch-amps': (rand = Math.random) => {
+    const loads = [['a lamp', 60], ['a TV', 120], ['a vacuum', 1200], ['a toaster', 840], ['a fan', 120], ['a laptop charger', 60], ['a space heater', 1440], ['a hair dryer', 1200]];
+    const chosen = []; while (chosen.length < 2 + Math.floor(rand() * 2)) { const l = R(rand, loads); if (!chosen.includes(l)) chosen.push(l); }
+    const total = chosen.reduce((a, [, w]) => a + w / 120, 0);
+    return {
+      prompt: `On one 120-volt circuit: ${chosen.map(([n, w]) => `${n} (${num(w)} W)`).join(', ')}. All on at once. How many **amps** in total?`,
+      answer: Math.round(total * 10) / 10, unit: 'A',
+      steps: ['Each load: amps = watts ÷ 120', ...chosen.map(([n, w]) => `${n}: ${num(w)} ÷ 120 = ${Math.round((w / 120) * 10) / 10}`), `Parallel branches add up: total = ${Math.round(total * 10) / 10}`],
+    };
+  },
+  // continuous loads: no more than 80% of the breaker
+  'breaker-80': (rand = Math.random) => {
+    const br = R(rand, [15, 20, 30, 40, 50]);
+    const ans = (br * 80) / 100;
+    return {
+      prompt: `A **continuous** load (on 3 hours or more) on a ${br}-amp breaker should stay at or under 80%. How many **amps** is that?`,
+      answer: ans, unit: 'A',
+      steps: ['80% = 0.8', `${br} × 0.8`, `= ${ans}`],
+    };
+  },
+  // test prep: fraction of a length
+  'fraction-of': (rand = Math.random) => {
+    const [top, bottom] = R(rand, [[1, 2], [1, 4], [3, 4], [1, 3], [2, 3], [3, 8], [5, 8]]);
+    const whole = bottom * between(2, 12, rand);
+    const ans = (whole * top) / bottom;
+    return {
+      prompt: `A roll holds ${whole} feet of wire. You use **${top}/${bottom}** of it. How many **feet** did you use?`,
+      answer: ans, unit: 'ft',
+      steps: [`${top}/${bottom} of ${whole} = ${whole} ÷ ${bottom} × ${top}`, `${whole} ÷ ${bottom} = ${whole / bottom}`, `${whole / bottom} × ${top} = ${ans}`],
+    };
+  },
+  // test prep: percent of a number
+  'percent-of': (rand = Math.random) => {
+    const pct = R(rand, [10, 20, 25, 50, 75, 15, 5]);
+    const base = 20 * between(1, 20, rand);
+    const ans = (base * pct) / 100;
+    return {
+      prompt: `A box of ${base} wire nuts. **${pct}%** are used on one job. How many is that? (type just the number)`,
+      answer: ans, unit: 'n',
+      steps: [`${pct}% = ${pct} ÷ 100 = ${pct / 100}`, `${base} × ${pct / 100}`, `= ${ans}`],
+    };
+  },
+  // test prep: solve for x (ax + b = c)
+  'solve-x': (rand = Math.random) => {
+    const x = between(1, 12, rand); const a = between(2, 9, rand); const b = between(1, 20, rand);
+    const c = a * x + b;
+    return {
+      prompt: `Solve for x: **${a}x + ${b} = ${c}** (type just the number)`,
+      answer: x, unit: 'n',
+      steps: [`Take ${b} off both sides: ${a}x = ${c} − ${b} = ${c - b}`, `Divide both sides by ${a}: x = ${c - b} ÷ ${a}`, `x = ${x}`],
+    };
+  },
+  // test prep: inches to feet
+  'inches-feet': (rand = Math.random) => {
+    const ft = between(2, 20, rand) + R(rand, [0, 0.5]);
+    const inches = ft * 12;
+    return {
+      prompt: `A wire run is ${inches} inches long. How many **feet** is that?`,
+      answer: ft, unit: 'ft',
+      steps: ['12 inches = 1 foot, so divide by 12', `${inches} ÷ 12`, `= ${ft}`],
+    };
+  },
+  // general lighting load for a house: 3 VA per square foot
+  'lighting-va': (rand = Math.random) => {
+    const sq = 100 * between(8, 40, rand);
+    return {
+      prompt: `A house is ${num(sq)} square feet. The general lighting load is **3 volt-amps per square foot**. How many **volt-amps**?`,
+      answer: sq * 3, unit: 'VA',
+      steps: ['load = square feet × 3', `${num(sq)} × 3`, `= ${num(sq * 3)}`],
+    };
+  },
+  // transformer: volts follow the turns ratio
+  'xfmr-volts': (rand = Math.random) => {
+    const [vin, ratio] = R(rand, [[120, 10], [240, 10], [120, 5], [480, 4], [240, 2], [120, 20], [480, 2]]);
+    return {
+      prompt: `A transformer has a **${ratio}:1** turns ratio (step-down). ${vin} volts go in. How many **volts** come out?`,
+      answer: vin / ratio, unit: 'V',
+      steps: ['Volts out = volts in ÷ ratio', `${vin} ÷ ${ratio}`, `= ${vin / ratio}`],
+    };
+  },
+  // transformer: power in = power out, so amps go the other way
+  'xfmr-amps': (rand = Math.random) => {
+    const [vin, vout] = R(rand, [[480, 240], [240, 120], [480, 120], [120, 24], [120, 12]]);
+    const ampsIn = between(1, 5, rand); const ampsOut = ampsIn * (vin / vout);
+    return {
+      prompt: `An ideal transformer takes ${vin} V at ${amp(ampsIn)} and gives ${vout} V. How many **amps** come out? (power in = power out)`,
+      answer: ampsOut, unit: 'A',
+      steps: [`Power in = ${vin} × ${ampsIn} = ${num(vin * ampsIn)} W`, `Power out is the same: amps = ${num(vin * ampsIn)} ÷ ${vout}`, `= ${ampsOut}`],
+    };
+  },
+  // 3-phase power: watts = volts × amps × 1.732
+  'three-phase-watts': (rand = Math.random) => {
+    const volts = R(rand, [208, 480]); const amps = between(5, 40, rand);
+    const w = Math.round(volts * amps * 1.732);
+    return {
+      prompt: `A 3-phase heater: ${volts} V, ${amps} A. Watts = volts × amps × **1.732**. How many **watts**? (round to a whole number)`,
+      answer: w, unit: 'W',
+      steps: ['3-phase: watts = volts × amps × 1.732 (the square root of 3)', `${volts} × ${amps} × 1.732 = ${(volts * amps * 1.732).toFixed(2)}`, `rounded: ${num(w)}`],
+    };
+  },
+  // motors: 1 horsepower = 746 watts
+  'hp-watts': (rand = Math.random) => {
+    const hp = R(rand, [0.5, 1, 2, 3, 5, 10, 0.25]);
+    const w = hp * 746;
+    return {
+      prompt: `A ${hp} horsepower motor. 1 horsepower = **746 watts**. How many **watts** of output is that?`,
+      answer: w, unit: 'W',
+      steps: ['watts = horsepower × 746', `${hp} × 746`, `= ${num(w)}`],
+    };
+  },
+});
+
 export function checkNumber(typed, answer, unit) {
   const text = String(typed).trim().toLowerCase().replace(/,/g, '');
   const m = text.match(/^(-?\d+(?:\.\d+)?)\s*([a-zω]*)\.?$/i);

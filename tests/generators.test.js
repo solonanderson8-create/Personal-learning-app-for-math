@@ -16,6 +16,21 @@ const RULES = {
   'watts-from-amps': ([volts, amps], a) => volts === 120 && a === volts * amps,
   'amps-from-watts': ([watts, volts], a) => volts === 120 && a === watts / volts,
   'shock-ma': ([volts, ohms], a) => Math.abs(a - (volts / ohms) * 1000) < 1e-9,
+  'series-ohms': (n, a) => a === n.reduce((x, y) => x + y, 0),
+  'series-amps': ([v, r1, r2], a) => a === v / (r1 + r2),
+  'parallel-equal': ([count, each], a) => a === each / count,
+  'parallel-two': ([x, y], a) => a === (x * y) / (x + y),
+  'branch-amps': ([v, ...w], a) => v === 120 && a === Math.round((w.reduce((x, y) => x + y, 0) / 120) * 10) / 10,
+  'breaker-80': ([, br, pct], a) => pct === 80 && a === br * 0.8,
+  'fraction-of': ([whole, top, bottom], a) => a === (whole * top) / bottom,
+  'percent-of': ([base, pct], a) => a === (base * pct) / 100,
+  'solve-x': ([x, b, c], a) => x * a + b === c,
+  'inches-feet': ([inches], a) => a === inches / 12,
+  'lighting-va': ([sq, per], a) => per === 3 && a === sq * 3,
+  'xfmr-volts': ([ratio, one, vin], a) => one === 1 && a === vin / ratio,
+  'xfmr-amps': ([vin, ain, vout], a) => a === (vin * ain) / vout,
+  'three-phase-watts': ([, v, amps], a) => a === Math.round(v * amps * 1.732),
+  'hp-watts': (n, a, prompt) => a === parseFloat(prompt.match(/A ([\d.]+) horse/)[1]) * 746,
 };
 
 for (const [name, gen] of Object.entries(generators)) {
@@ -25,7 +40,7 @@ for (const [name, gen] of Object.entries(generators)) {
       const p = gen(rand);
       assert.ok(Number.isInteger(Math.round(p.answer * 10) / 1) && Math.abs(p.answer * 10 - Math.round(p.answer * 10)) < 1e-9 && p.answer > 0, `positive answer, at most 1 decimal: ${p.prompt}`);
       assert.ok(UNITS[p.unit], 'known unit');
-      assert.ok(RULES[name](numbersIn(p.prompt), p.answer), `rule holds: ${p.prompt} → ${p.answer}`);
+      assert.ok(RULES[name](numbersIn(p.prompt), p.answer, p.prompt), `rule holds: ${p.prompt} → ${p.answer}`);
       assert.ok(p.steps.at(-1).replace(/,/g, '').endsWith(String(p.answer)), 'last step shows the answer');
       assert.ok(checkNumber(String(p.answer), p.answer, p.unit).ok, 'own answer is accepted');
     }

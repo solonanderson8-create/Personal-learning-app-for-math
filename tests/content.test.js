@@ -8,6 +8,7 @@ import { generators } from '../js/generators/electric.js';
 import { DIAL, JACKS, TARGETS, read as readMeter, defaultMode } from '../js/visuals/meter.js';
 import { SOURCES, SKINS, milliamps, bandFor } from '../js/visuals/shock.js';
 import { checkLab } from '../js/lab.js';
+import { solve as solveCircuit, MAX_BULBS } from '../js/visuals/circuit.js';
 
 const TYPES = ['choice', 'goal', 'recap', 'sort', 'number', 'order', 'lab'];
 
@@ -55,7 +56,21 @@ function meterStates(v) {
 }
 const shockState = (source, skin) => { const volts = SOURCES[source].volts; const ohms = SKINS[skin].ohms; const mA = milliamps(volts, ohms); return { source, skin, volts, ohms, mA, band: bandFor(mA).id }; };
 
+const circuitStart = (v) => ({ layout: v.layout || 'series', n: v.n ?? 2, closed: !!v.closed, broken: v.broken || 0, short: !!v.short, leak: !!v.leak, breaker: v.breaker || 0, gfci: !!v.gfci });
+const circuitOut = (s) => { const r = solveCircuit(s); delete r.litList; return r; };
+function circuitStates(v) {
+  const u = new Set(v.unlock || []); const st = circuitStart(v); const out = [];
+  for (const closed of u.has('switch') ? [false, true] : [st.closed])
+    for (const layout of u.has('layout') ? ['series', 'parallel'] : [st.layout])
+      for (let n = u.has('add') ? 1 : st.n; n <= (u.has('add') ? MAX_BULBS : st.n); n++)
+        for (const broken of u.has('break') ? [0, ...Array.from({ length: n }, (_, i) => i + 1)] : [st.broken])
+          for (const short of u.has('short') ? [false, true] : [st.short])
+            for (const leak of u.has('leak') ? [false, true] : [st.leak]) out.push(circuitOut({ ...st, closed, layout, n, broken, short, leak }));
+  return out;
+}
+
 const reachable = {
+  circuit: circuitStates,
   meter: meterStates,
   shock: (v) => {
     const u = new Set(v.unlock || []);
@@ -81,6 +96,7 @@ const reachable = {
     : []),
 };
 const startState = {
+  circuit: (v) => circuitOut(circuitStart(v)),
   meter: (v) => meterFull(meterStart(v)),
   shock: (v) => shockState(String(v.source ?? '120'), v.skin ?? 'dry'),
   'flow-loop': (v) => ({ volts: v.volts, ohms: v.ohms, amps: ampsFor(v.volts, v.ohms), watts: wattsFor(v.volts, v.ohms) }),

@@ -472,3 +472,13 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
 .ref-steps ol { margin: 6px 0 0; padding-left: 1.4em; display: grid; gap: 4px; }
 .ref-lesson { display: inline-block; margin-top: 4px; color: var(--accent); font-weight: 700; }
 .ref-more { margin-top: 18px; }
+
+/* Circuit sandbox (js/visuals/circuit.js) — uses the role colours above */
+.circuit-node { fill: var(--copper); }
+.circuit-break { stroke: var(--bad); stroke-width: 5; stroke-linecap: round; }
+.circuit-short { fill: none; stroke: var(--bad); stroke-width: 6; stroke-dasharray: 10 6; }
+.breaker { fill: var(--surface); stroke: var(--good); stroke-width: 3; }
+.breaker.tripped { stroke: var(--bad); stroke-dasharray: 6 4; }
+.person { fill: none; stroke: var(--text); stroke-width: 3; }
+.person-line { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
+.circuit-status { margin: 8px 0; font-weight: 600; }
