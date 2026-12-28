@@ -111,7 +111,15 @@ export const course = {
         { id: 'power-supplies', title: 'Power supplies: AC to DC', load: () => import('./ch9/power-supplies.js') },
       ],
     },
-    { id: 'ch10', title: 'Commercial wiring', sections: [] },
+    {
+      id: 'ch10',
+      title: 'Commercial wiring',
+      sections: [
+        { id: 'three-phase', title: 'Three-phase power', load: () => import('./ch10/three-phase.js') },
+        { id: 'commercial-methods', title: 'Commercial vs residential', load: () => import('./ch10/commercial-methods.js') },
+        { id: 'voltage-drop', title: 'Voltage drop on long runs', load: () => import('./ch10/voltage-drop.js') },
+      ],
+    },
     { id: 'ch11', title: 'Motors, relays and controls', sections: [] },
     { id: 'ch12', title: 'Enclosures and control panels', sections: [] },
     { id: 'ch13', title: 'Controllers: PLCs and Arduino (optional)', sections: [] },
