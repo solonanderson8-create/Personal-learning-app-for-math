@@ -1,4 +1,4 @@
-// Every number generator: answers are positive with at most one decimal, and match the rule; steps end with the answer.
+// Every number generator: answers are positive with at most two decimals, and match the rule; steps end with the answer.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generators, checkNumber, UNITS } from '../js/generators/electric.js';
@@ -32,6 +32,14 @@ const RULES = {
   'three-phase-watts': ([, v, amps], a) => a === Math.round(v * amps * 1.732),
   'func-value': ([a, b, x], ans) => ans === a * x + b,
   'next-in-pattern': ([s1, s2, , s4], ans) => ans === s4 + (s2 - s1),
+  'box-fill': (n, a, prompt) => {
+    const [cables, awg, wires] = prompt.match(/(\d) cables? of (\d+)\/(\d)/).slice(1).map(Number);
+    const vol = { 14: 2, 12: 2.25 }[awg];
+    const count = cables * wires + (/switch/.test(prompt) ? 2 : 0) + 1 + (/clamps/.test(prompt) ? 1 : 0);
+    return Math.abs(a - count * vol) < 1e-9;
+  },
+  'bend-stub': (n, a, prompt) => { const stub = +prompt.match(/\*\*(\d+)-inch\*\* stub/)[1]; const take = +prompt.match(/take-up is \*\*(\d+) inches/)[1]; return a === stub - take; },
+  'bend-offset': (n, a, prompt) => { const depth = +prompt.match(/\*\*(\d+) inches\*\* deep/)[1]; const mult = parseFloat(prompt.match(/is \*\*([\d.]+)\*\*/)[1]); return Math.abs(a - Math.round(depth * mult * 10) / 10) < 1e-9; },
   'hp-watts': (n, a, prompt) => a === parseFloat(prompt.match(/A ([\d.]+) horse/)[1]) * 746,
 };
 
@@ -40,7 +48,7 @@ for (const [name, gen] of Object.entries(generators)) {
     const rand = seeded(42);
     for (let i = 0; i < 500; i++) {
       const p = gen(rand);
-      assert.ok(Number.isInteger(Math.round(p.answer * 10) / 1) && Math.abs(p.answer * 10 - Math.round(p.answer * 10)) < 1e-9 && p.answer > 0, `positive answer, at most 1 decimal: ${p.prompt}`);
+      assert.ok(Math.abs(p.answer * 100 - Math.round(p.answer * 100)) < 1e-9 && p.answer > 0, `positive answer, at most 2 decimals (box fill uses 2.25): ${p.prompt}`);
       assert.ok(UNITS[p.unit], 'known unit');
       assert.ok(RULES[name](numbersIn(p.prompt), p.answer, p.prompt), `rule holds: ${p.prompt} → ${p.answer}`);
       assert.ok(p.steps.at(-1).replace(/,/g, '').endsWith(String(p.answer)), 'last step shows the answer');

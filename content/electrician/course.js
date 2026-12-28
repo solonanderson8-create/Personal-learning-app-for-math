@@ -80,7 +80,17 @@ export const course = {
         { id: 'connections', title: 'Making connections', load: () => import('./ch6/connections.js') },
       ],
     },
-    { id: 'ch7', title: 'Boxes, conduit and support', sections: [] },
+    {
+      id: 'ch7',
+      title: 'Boxes, conduit and support',
+      sections: [
+        { id: 'box-types', title: 'Boxes: plastic vs steel', load: () => import('./ch7/box-types.js') },
+        { id: 'box-fill', title: 'Box fill', load: () => import('./ch7/box-fill.js') },
+        { id: 'conduit-types', title: 'Conduit: when and which', load: () => import('./ch7/conduit-types.js') },
+        { id: 'bending', title: 'Bending conduit', load: () => import('./ch7/bending.js') },
+        { id: 'support', title: 'Support and protection', load: () => import('./ch7/support.js') },
+      ],
+    },
     { id: 'ch8', title: 'How a house is wired', sections: [] },
     { id: 'ch9', title: 'Changing voltage: transformers and power supplies', sections: [] },
     { id: 'ch10', title: 'Commercial wiring', sections: [] },

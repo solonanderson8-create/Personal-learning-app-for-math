@@ -278,6 +278,40 @@ Object.assign(generators, {
       steps: [`Each step adds ${step}: ${seq[1]} − ${seq[0]} = ${step}`, `${seq[3]} + ${step} = ${start + 4 * step}`],
     };
   },
+  // box fill (NEC Table 314.16(B)): conductors × volume each, devices count 2, all grounds count 1
+  'box-fill': (rand = Math.random) => {
+    const [awg, vol] = R(rand, [[14, 2], [12, 2.25]]);
+    const cables = between(1, 3, rand); const wires = R(rand, [2, 3]);
+    const device = rand() < 0.7; const clamps = rand() < 0.4;
+    const count = cables * wires + (device ? 2 : 0) + 1 + (clamps ? 1 : 0);
+    const ans = count * vol;
+    return {
+      prompt: `A box holds ${cables} cable${cables > 1 ? 's' : ''} of ${awg}/${wires} with ground${device ? ', 1 switch' : ''}${clamps ? ', and internal cable clamps' : ''}. Each ${awg} AWG counts **${vol} cubic inches**. How many cubic inches does the box need? (type just the number)`,
+      answer: ans, unit: 'n',
+      steps: [`Insulated wires: ${cables} × ${wires} = ${cables * wires}`, ...(device ? ['A device (switch) counts as 2'] : []), 'All the grounds together count as 1', ...(clamps ? ['Internal clamps count as 1'] : []), `Total ${count} × ${vol} = ${ans}`],
+    };
+  },
+  // conduit bending: stub-up mark = stub height − take-up
+  'bend-stub': (rand = Math.random) => {
+    const [size, take] = R(rand, [['1/2', 5], ['3/4', 6], ['1', 8]]);
+    const stub = between(10, 30, rand);
+    return {
+      prompt: `You need a **${stub}-inch** stub-up in ${size}-inch EMT. Your bender’s take-up is **${take} inches**. Where do you put the mark, measured from the end? (inches, just the number)`,
+      answer: stub - take, unit: 'n',
+      steps: ['Mark = stub height − take-up', `${stub} − ${take}`, `= ${stub - take}`],
+    };
+  },
+  // offsets: distance between bends = offset depth × multiplier
+  'bend-offset': (rand = Math.random) => {
+    const [deg, mult] = R(rand, [[30, 2], [45, 1.4], [22.5, 2.6], [10, 6]]);
+    const depth = between(2, 10, rand);
+    const ans = Math.round(depth * mult * 10) / 10;
+    return {
+      prompt: `An offset **${depth} inches** deep with two **${deg}°** bends. The multiplier for ${deg}° is **${mult}**. How far apart are the bend marks? (inches, just the number)`,
+      answer: ans, unit: 'n',
+      steps: ['Distance between bends = offset depth × multiplier', `${depth} × ${mult}`, `= ${ans}`],
+    };
+  },
 });
 
 export function checkNumber(typed, answer, unit) {
