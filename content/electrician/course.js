@@ -120,7 +120,16 @@ export const course = {
         { id: 'voltage-drop', title: 'Voltage drop on long runs', load: () => import('./ch10/voltage-drop.js') },
       ],
     },
-    { id: 'ch11', title: 'Motors, relays and controls', sections: [] },
+    {
+      id: 'ch11',
+      title: 'Motors, relays and controls',
+      sections: [
+        { id: 'motor-basics', title: 'How motors work', load: () => import('./ch11/motor-basics.js') },
+        { id: 'relays', title: 'Relays and contactors', load: () => import('./ch11/relays.js') },
+        { id: 'start-stop', title: 'Start-stop control', load: () => import('./ch11/start-stop.js') },
+        { id: 'overloads', title: 'Motor overload protection', load: () => import('./ch11/overloads.js') },
+      ],
+    },
     { id: 'ch12', title: 'Enclosures and control panels', sections: [] },
     { id: 'ch13', title: 'Controllers: PLCs and Arduino (optional)', sections: [] },
     { id: 'ch14', title: 'Finding things in the NEC', sections: [] },
