@@ -257,7 +257,8 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
 .feedback .continue { margin-top: 6px; }
 
 .recap { width: 100%; border-collapse: collapse; margin: 4px 0 16px; }
-.recap th, .recap td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+.recap th, .recap td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+@media (max-width: 520px) { .recap th, .recap td { padding: 10px 6px; font-size: 0.85rem; } }
 .recap th { font-size: 0.8rem; color: var(--muted); }
 .recap td:first-child { font-weight: 700; }
 .note { color: var(--muted); font-size: 0.95rem; }
