@@ -52,3 +52,19 @@ test('checkNumber: wrong number, wrong unit, misspelled unit, junk', () => {
   assert.equal(checkNumber('six', 6, 'A').reason, 'unreadable');
   assert.equal(checkNumber('', 6, 'A').reason, 'unreadable');
 });
+
+test('generators: never "1 amps" (grammar)', () => {
+  for (const [name, gen] of Object.entries(generators)) {
+    for (let i = 0; i < 400; i++) {
+      const p = gen().prompt;
+      assert.ok(!/\b1 amps\b/.test(p), `${name}: ${p}`);
+      assert.ok(!/\b1 amp flow\b/.test(p), `${name}: ${p}`);
+    }
+  }
+});
+
+test('cards.json: never "1 amps" / "1 volts" in a question or option', async () => {
+  const { readFileSync } = await import('node:fs');
+  const deck = JSON.parse(readFileSync(new URL('../cards.json', import.meta.url)));
+  for (const c of deck.cards) for (const s of [c.q, ...c.o]) assert.ok(!/(^|[^\d.,])1 (amps|volts|ohms|watts|milliamps)\b/.test(s), `${c.id}: ${s}`);
+});

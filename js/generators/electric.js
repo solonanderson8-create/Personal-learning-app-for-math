@@ -15,6 +15,7 @@ export const UNITS = {
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
 const between = (lo, hi, rand) => lo + Math.floor(rand() * (hi - lo + 1));
 const num = (n) => n.toLocaleString('en-US');
+const amp = (n) => (n === 1 ? '1 amp' : `${n} amps`); // "1 amp", never "1 amps"
 
 export const generators = {
   // Current through a body: milliamps = volts ÷ ohms × 1,000 (OSHA skin numbers)
@@ -51,7 +52,7 @@ export const generators = {
     const amps = between(1, 10, rand);
     const volts = amps * ohms;
     return {
-      prompt: `${amps} amps flow through ${ohms} ohms of resistance. How many **volts** are pushing?`,
+      prompt: `${amp(amps)} ${amps === 1 ? 'flows' : 'flow'} through ${ohms} ohms of resistance. How many **volts** are pushing?`,
       answer: volts,
       unit: 'V',
       steps: ['Ohm’s law: volts = amps × ohms', `volts = ${amps} × ${ohms}`, `volts = ${volts}`],
@@ -64,7 +65,7 @@ export const generators = {
     const amps = between(1, 10, rand);
     const volts = amps * ohms;
     return {
-      prompt: `${volts} volts push ${amps} amps through a heater coil. How many **ohms** of resistance does it have?`,
+      prompt: `${volts} volts push ${amp(amps)} through a heater coil. How many **ohms** of resistance does it have?`,
       answer: ohms,
       unit: 'Ω',
       steps: ['Ohm’s law: ohms = volts ÷ amps', `ohms = ${volts} ÷ ${amps}`, `ohms = ${ohms}`],
@@ -77,7 +78,7 @@ export const generators = {
     const watts = 120 * amps;
     const thing = pick(['a space heater', 'a toaster', 'a vacuum cleaner', 'a window fan'], rand);
     return {
-      prompt: `${thing[0].toUpperCase()}${thing.slice(1)} on a 120-volt outlet draws ${amps} amps. How many **watts** does it use?`,
+      prompt: `${thing[0].toUpperCase()}${thing.slice(1)} on a 120-volt outlet draws ${amp(amps)}. How many **watts** does it use?`,
       answer: watts,
       unit: 'W',
       steps: ['Power: watts = volts × amps', `watts = 120 × ${amps}`, `watts = ${num(watts)}`],

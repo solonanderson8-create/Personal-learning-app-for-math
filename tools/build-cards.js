@@ -61,7 +61,8 @@ export async function buildCards() {
           for (let k = 0; k < 6; k++) {
             const p = generators[c.gen](rand);
             const word = UNITS[p.unit].word;
-            const { o, a } = mix(`${c.id}#${k}`, `${num(p.answer)} ${word}`, numberWrongs(p.answer).map((w) => `${num(w)} ${word}`));
+            const say = (n) => `${num(n)} ${n === 1 ? word.replace(/s$/, '') : word}`; // "1 amp", "2 amps"
+            const { o, a } = mix(`${c.id}#${k}`, say(p.answer), numberWrongs(p.answer).map(say));
             cards.push({ id: `${c.id}#${k}`, ...base, q: plain(p.prompt), o, a });
           }
         }
