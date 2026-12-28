@@ -130,3 +130,17 @@ test('alongside chapter: never blocks, and its lessons come in small doses', () 
   assert.deepEqual(step('p1', 'p2', 'x', 'y'), { kind: 'test', chapter: 'prep' }, 'prep test when its lessons are passed');
   assert.deepEqual(nextStep({ ...base, tests: { ...tests, prep: { passed: true } }, progress: done('p1', 'p2', 'x', 'y'), skills: skills('p1', 'p2', 'x', 'y') }), { kind: 'lesson', section: 'z' });
 });
+
+test('optional chapter: never blocks the next one, and Start suggests it last', () => {
+  const chapters = [
+    { id: 'c1', sections: [{ id: 'a', load: 1 }] },
+    { id: 'opt', optional: true, sections: [{ id: 'o1', load: 1 }] },
+    { id: 'c3', sections: [{ id: 'x', load: 1 }] },
+  ];
+  const tests = { c1: { passed: true } };
+  const open = unlockedChapters(chapters, tests);
+  assert.ok(open.has('opt') && open.has('c3'), 'optional opens and does not lock c3');
+  const base = { chapters, skills: { a: { status: 'passed', next: 999 } }, tests, day: 100 };
+  assert.deepEqual(nextStep({ ...base, progress: { a: { done: true } } }), { kind: 'lesson', section: 'x' });
+  assert.deepEqual(nextStep({ ...base, progress: { a: { done: true }, x: { done: true } }, skills: { ...base.skills, x: { status: 'passed', next: 999 } }, tests: { ...tests, c3: { passed: true } } }), { kind: 'lesson', section: 'o1' });
+});

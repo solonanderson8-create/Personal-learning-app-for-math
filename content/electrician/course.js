@@ -130,8 +130,25 @@ export const course = {
         { id: 'overloads', title: 'Motor overload protection', load: () => import('./ch11/overloads.js') },
       ],
     },
-    { id: 'ch12', title: 'Enclosures and control panels', sections: [] },
-    { id: 'ch13', title: 'Controllers: PLCs and Arduino (optional)', sections: [] },
+    {
+      id: 'ch12',
+      title: 'Enclosures and control panels',
+      sections: [
+        { id: 'nema-types', title: 'NEMA enclosure types', load: () => import('./ch12/nema-types.js') },
+        { id: 'ip-ratings', title: 'IP ratings', load: () => import('./ch12/ip-ratings.js') },
+        { id: 'control-panels', title: 'Inside a control panel', load: () => import('./ch12/control-panels.js') },
+      ],
+    },
+    {
+      id: 'ch13',
+      title: 'Controllers: PLCs and Arduino (optional)',
+      optional: true, // never locks Chapter 14; Start suggests it last
+      sections: [
+        { id: 'plc-basics', title: 'What a PLC does', load: () => import('./ch13/plc-basics.js') },
+        { id: 'ladder-logic', title: 'Ladder logic', load: () => import('./ch13/ladder-logic.js') },
+        { id: 'microcontrollers', title: 'Arduino and small electronics', load: () => import('./ch13/microcontrollers.js') },
+      ],
+    },
     { id: 'ch14', title: 'Finding things in the NEC', sections: [] },
   ],
 };
