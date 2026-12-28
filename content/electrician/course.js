@@ -91,7 +91,17 @@ export const course = {
         { id: 'support', title: 'Support and protection', load: () => import('./ch7/support.js') },
       ],
     },
-    { id: 'ch8', title: 'How a house is wired', sections: [] },
+    {
+      id: 'ch8',
+      title: 'How a house is wired',
+      sections: [
+        { id: 'service', title: 'Service: pole to panel', load: () => import('./ch8/service.js') },
+        { id: 'panel', title: 'Inside the panel', load: () => import('./ch8/panel.js') },
+        { id: 'branch-rules', title: 'Required circuits and outlets', load: () => import('./ch8/branch-rules.js') },
+        { id: 'load-calc', title: 'Load calculation basics', load: () => import('./ch8/load-calc.js') },
+        { id: 'grounding', title: 'Grounding and bonding', load: () => import('./ch8/grounding.js') },
+      ],
+    },
     { id: 'ch9', title: 'Changing voltage: transformers and power supplies', sections: [] },
     { id: 'ch10', title: 'Commercial wiring', sections: [] },
     { id: 'ch11', title: 'Motors, relays and controls', sections: [] },
