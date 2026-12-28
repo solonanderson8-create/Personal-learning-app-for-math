@@ -16,6 +16,8 @@ export const SETTINGS = {
 
   // Reviews come first in a session, but at most this many per visit (about a third of a session).
   reviewCapPerSession: 5,
+  // Test prep (an "alongside" chapter): one of its lessons for every this-many lessons in later chapters.
+  alongsideEvery: 2,
 
   // Chapter test: cards per section, and the share that must be right (1 = 100%).
   testCardsPerSection: 3,

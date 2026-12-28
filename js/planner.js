@@ -14,7 +14,8 @@ export function unlockedChapters(chapters, tests) {
   for (const ch of chapters) {
     open.add(ch.id);
     const hasLessons = ch.sections.some((s) => s.load);
-    if (hasLessons && !tests[ch.id]?.passed) break;
+    // An "alongside" chapter (test prep) opens in its turn but never blocks the chapters after it.
+    if (hasLessons && !ch.alongside && !tests[ch.id]?.passed) break;
   }
   return open;
 }
@@ -40,7 +41,22 @@ export function nextStep({ chapters, progress, skills, tests, day, reviewsThisVi
   const testChapter = chapters.find((ch) => open.has(ch.id) && testReady(ch, skills, tests));
   if (testChapter) return { kind: 'test', chapter: testChapter.id };
 
-  const lesson = sections.find((s) => open.has(s.chapterId) && !progress[s.id]?.done);
+  // Lessons in order. Alongside (test prep) lessons come in small doses: about one for every
+  // SETTINGS.alongsideEvery main lessons finished in the chapters after it.
+  const side = new Set(chapters.filter((ch) => ch.alongside).map((ch) => ch.id));
+  const todo = (s) => open.has(s.chapterId) && !progress[s.id]?.done;
+  const main = sections.find((s) => todo(s) && !side.has(s.chapterId));
+  const extra = sections.find((s) => todo(s) && side.has(s.chapterId));
+  if (main && extra) {
+    const at = chapters.findIndex((ch) => ch.id === extra.chapterId);
+    const later = new Set(chapters.slice(at + 1).map((ch) => ch.id));
+    const mainDone = sections.filter((s) => later.has(s.chapterId) && progress[s.id]?.done).length;
+    const sideDone = sections.filter((s) => side.has(s.chapterId) && progress[s.id]?.done).length;
+    const before = sections.indexOf(main) < sections.indexOf(extra); // a main lesson from an earlier chapter goes first
+    const pickExtra = !before && sideDone * SETTINGS.alongsideEvery <= mainDone;
+    return { kind: 'lesson', section: (pickExtra ? extra : main).id };
+  }
+  const lesson = main || extra;
   if (lesson) return { kind: 'lesson', section: lesson.id };
 
   return { kind: 'done' };

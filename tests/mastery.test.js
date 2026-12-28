@@ -110,3 +110,23 @@ test('cards: number cards check the generated answer', () => {
     assert.ok(!n.check(String(num + 1)).ok);
   }
 });
+
+test('alongside chapter: never blocks, and its lessons come in small doses', () => {
+  const chapters = [
+    { id: 'c1', sections: [{ id: 'a', load: 1 }] },
+    { id: 'prep', alongside: true, sections: [{ id: 'p1', load: 1 }, { id: 'p2', load: 1 }] },
+    { id: 'c3', sections: [{ id: 'x', load: 1 }, { id: 'y', load: 1 }, { id: 'z', load: 1 }] },
+  ];
+  const tests = { c1: { passed: true } };
+  assert.ok(unlockedChapters(chapters, tests).has('c3'), 'prep does not lock c3');
+  const base = { chapters, skills: {}, tests, day: 100 };
+  const done = (...ids) => Object.fromEntries(['a', ...ids].map((id) => [id, { done: true }]));
+  const skills = (...ids) => Object.fromEntries(['a', ...ids].map((id) => [id, { status: 'passed', next: 999 }]));
+  const step = (...ids) => nextStep({ ...base, progress: done(...ids), skills: skills(...ids) });
+  assert.deepEqual(step(), { kind: 'lesson', section: 'p1' });
+  assert.deepEqual(step('p1'), { kind: 'lesson', section: 'x' });
+  assert.deepEqual(step('p1', 'x'), { kind: 'lesson', section: 'y' });
+  assert.deepEqual(step('p1', 'x', 'y'), { kind: 'lesson', section: 'p2' });
+  assert.deepEqual(step('p1', 'p2', 'x', 'y'), { kind: 'test', chapter: 'prep' }, 'prep test when its lessons are passed');
+  assert.deepEqual(nextStep({ ...base, tests: { ...tests, prep: { passed: true } }, progress: done('p1', 'p2', 'x', 'y'), skills: skills('p1', 'p2', 'x', 'y') }), { kind: 'lesson', section: 'z' });
+});

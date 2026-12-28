@@ -482,3 +482,4 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
 .person { fill: none; stroke: var(--text); stroke-width: 3; }
 .person-line { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
 .circuit-status { margin: 8px 0; font-weight: 600; }
+.passage { margin: 0 0 12px; padding: 14px 18px; border-left: 5px solid var(--accent); background: var(--surface); border-radius: 0 12px 12px 0; line-height: 1.6; }

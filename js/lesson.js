@@ -67,6 +67,7 @@ export function playSection(host, meta, section, { onExit }) {
         </div>
         <button type="button" class="icon-btn speak" aria-label="Read aloud" ${canSpeak() ? '' : 'hidden'}>🔊</button>
       </div>
+      ${screen.passage ? `<blockquote class="passage">${rich(screen.passage)}</blockquote>` : ''}
       <h2 class="prompt">${rich(screen.prompt)}</h2>
       <div class="visual-host"></div>
       <div class="answer-area"></div>
@@ -74,7 +75,7 @@ export function playSection(host, meta, section, { onExit }) {
     `;
     page.querySelector('.exit').addEventListener('click', () => exit(false));
     page.querySelector('.speak').addEventListener('click', () => speak(speakText()));
-    speakText = () => plain(screen.prompt);
+    speakText = () => `${screen.passage ? `${plain(screen.passage)} ` : ''}${plain(screen.prompt)}`;
 
     if (screen.visual) {
       const v = visuals[screen.visual.kind];
@@ -116,7 +117,7 @@ export function playSection(host, meta, section, { onExit }) {
       <button type="button" class="option" data-opt="${opt}" data-key="${pos + 1}">
         <span class="key">${pos + 1}</span><span>${esc(screen.options[opt])}</span>
       </button>`).join('')}</div>`;
-    speakText = () => `${plain(screen.prompt)} ${order.map((opt, pos) => `Option ${pos + 1}: ${screen.options[opt]}.`).join(' ')}`;
+    speakText = () => `${screen.passage ? `${plain(screen.passage)} ` : ""}${plain(screen.prompt)} ${order.map((opt, pos) => `Option ${pos + 1}: ${screen.options[opt]}.`).join(' ')}`;
 
     area.querySelectorAll('.option').forEach((btn) => btn.addEventListener('click', () => {
       const opt = Number(btn.dataset.opt);

@@ -259,6 +259,25 @@ Object.assign(generators, {
       steps: ['watts = horsepower × 746', `${hp} × 746`, `= ${num(w)}`],
     };
   },
+  // test prep: a function's value, f(x) = ax + b
+  'func-value': (rand = Math.random) => {
+    const a = between(2, 9, rand); const b = between(1, 15, rand); const x = between(1, 10, rand);
+    return {
+      prompt: `If **f(x) = ${a}x + ${b}**, what is **f(${x})**? (type just the number)`,
+      answer: a * x + b, unit: 'n',
+      steps: [`Put ${x} in place of x: f(${x}) = ${a} × ${x} + ${b}`, `${a} × ${x} = ${a * x}`, `${a * x} + ${b} = ${a * x + b}`],
+    };
+  },
+  // test prep: the next number in a pattern that adds the same amount each time
+  'next-in-pattern': (rand = Math.random) => {
+    const start = between(1, 20, rand); const step = between(2, 9, rand);
+    const seq = Array.from({ length: 4 }, (_, i) => start + i * step);
+    return {
+      prompt: `What number comes next? **${seq.join(', ')}, …** (type just the number)`,
+      answer: start + 4 * step, unit: 'n',
+      steps: [`Each step adds ${step}: ${seq[1]} − ${seq[0]} = ${step}`, `${seq[3]} + ${step} = ${start + 4 * step}`],
+    };
+  },
 });
 
 export function checkNumber(typed, answer, unit) {

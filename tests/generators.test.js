@@ -30,6 +30,8 @@ const RULES = {
   'xfmr-volts': ([ratio, one, vin], a) => one === 1 && a === vin / ratio,
   'xfmr-amps': ([vin, ain, vout], a) => a === (vin * ain) / vout,
   'three-phase-watts': ([, v, amps], a) => a === Math.round(v * amps * 1.732),
+  'func-value': ([a, b, x], ans) => ans === a * x + b,
+  'next-in-pattern': ([s1, s2, , s4], ans) => ans === s4 + (s2 - s1),
   'hp-watts': (n, a, prompt) => a === parseFloat(prompt.match(/A ([\d.]+) horse/)[1]) * 746,
 };
 

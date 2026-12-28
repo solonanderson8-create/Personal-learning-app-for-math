@@ -55,7 +55,19 @@ export const course = {
         { id: 'afci', title: 'AFCI', load: () => import('./ch4/afci.js') },
       ],
     },
-    { id: 'ch5', title: 'Apprenticeship test prep', sections: [] },
+    {
+      id: 'ch5',
+      title: 'Apprenticeship test prep',
+      alongside: true, // runs in small doses next to later chapters; never locks Chapter 6 (owner, Dec 2026)
+      sections: [
+        { id: 'test-intro', title: 'What the test is like', load: () => import('./ch5/test-intro.js') },
+        { id: 'fractions', title: 'Fractions and measuring', load: () => import('./ch5/fractions.js') },
+        { id: 'percents', title: 'Percents', load: () => import('./ch5/percents.js') },
+        { id: 'algebra', title: 'Solving for x', load: () => import('./ch5/algebra.js') },
+        { id: 'patterns', title: 'Patterns and functions', load: () => import('./ch5/patterns.js') },
+        { id: 'reading', title: 'Reading comprehension', load: () => import('./ch5/reading.js') },
+      ],
+    },
     { id: 'ch6', title: 'Wire, cords and plugs', sections: [] },
     { id: 'ch7', title: 'Boxes, conduit and support', sections: [] },
     { id: 'ch8', title: 'How a house is wired', sections: [] },

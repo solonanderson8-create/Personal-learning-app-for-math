@@ -38,6 +38,9 @@ function numberWrongs(answer) {
 export async function buildCards() {
   const chapters = [];
   const cards = [];
+  // Every typed answer in the course: a fallback when a chapter has too few of its own for wrong options.
+  const allTypeAnswers = [];
+  for (const ch of course.chapters) for (const s of ch.sections.filter((x) => x.load)) for (const c of (await s.load()).section.cards) if (c.type === 'type' && !allTypeAnswers.includes(c.answer)) allTypeAnswers.push(c.answer);
   for (const [ci, ch] of course.chapters.entries()) {
     const ready = ch.sections.filter((s) => s.load);
     if (!ready.length) continue;
@@ -53,7 +56,8 @@ export async function buildCards() {
         } else if (c.type === 'type') {
           const others = typeAnswers.filter((x) => x !== c.answer && !(c.accept || []).includes(x));
           const rand = seeded(hash(c.id));
-          const wrong = [...others].sort(() => rand() - 0.5).slice(0, 3);
+          let wrong = [...others].sort(() => rand() - 0.5).slice(0, 3);
+          if (wrong.length < 3) wrong = [...wrong, ...allTypeAnswers.filter((x) => x !== c.answer && !wrong.includes(x) && !(c.accept || []).includes(x))].slice(0, 3);
           const { o, a } = mix(c.id, show(c.answer), wrong.map(show));
           cards.push({ id: c.id, ...base, q: plain(c.prompt), o, a });
         } else if (c.type === 'number') {

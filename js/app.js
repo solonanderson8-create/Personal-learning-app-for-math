@@ -152,6 +152,7 @@ function renderHome() {
       <section class="chapter ${hasLessons && !locked ? '' : 'later'}">
         <h3><span class="ch-num">Chapter ${i + 1}</span> ${esc(ch.title)}</h3>
         ${locked && hasLessons ? `<p class="small lock">🔒 Pass the Chapter ${blocker + 1} test to unlock.</p>` : ''}
+        ${ch.alongside ? '<p class="small">Runs alongside the next chapters in small doses. It doesn’t lock them.</p>' : ''}
         ${ch.sections.length ? `<ul class="sections">${ch.sections.map((s) => {
           const st = statusOf(s);
           return `<li>${s.load && !locked
