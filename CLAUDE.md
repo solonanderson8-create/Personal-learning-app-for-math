@@ -23,27 +23,27 @@ starting from the underlying principles (how and why electricity works).
 - Code book: NEC. The owner's state is NOT known yet — ask before Chapter 14 (it decides the NEC edition).
 - Math is no longer its own subject: teach the math a lesson needs inside that lesson
   (Ohm's law, fractions, units). Apprenticeship aptitude test prep (math + reading) is Chapter 5.
-- Later (don't build yet, don't block): more trade topics (commercial, motors, 3-phase,
-  conduit bending, load calcs), spelling, reading, vision model for handwritten work.
+- Later (don't build yet, don't block): deeper trade topics (full load calcs, advanced
+  bending, motor circuits beyond Ch11), spelling, reading, vision model for handwritten work.
   Subjects and chapters are data; no code assumes one subject.
 
 ## Chapters (owner-approved order, reordered Dec 2026: test prep moved up, transformers before commercial)
 1. What electricity is ✅ (atoms, conductors, voltage/current/resistance, watts, Ohm's law)
 2. Safety + your meter ✅ — shock, arc flash, live-dead-live, safe home labs. Owner's meter: Kaiweets HT118E
-3. Circuits — how a circuit works, series/parallel, open/short, overload, hot/neutral/ground, ground faults
-4. Switches, breakers, fuses, GFCI — switch types, why breakers trip, GFCI/AFCI
-5. Apprenticeship test prep — aptitude math + reading. Owner wants it "ongoing, small doses"
-   alongside later chapters (most apprenticeships test BEFORE entry). Decide with the owner
-   whether it locks Ch6 when it is built.
-6. Wire, cords and plugs — wire types, wire colours, sleeving, plug types (NEMA), data cables (low voltage)
-7. Boxes, conduit and support — plastic vs steel boxes, when to use conduit, rigid vs flexible, routing, cable support
-8. How a house is wired — residential standards, service → panel → branch circuits
-9. Changing voltage — transformers, power supplies
-10. Commercial wiring — commercial standards, 3-phase
-11. Motors, relays and controls
-12. Enclosures and control panels — enclosure types, NEMA/IP environmental ratings, DIN rail, cabinets
-13. Controllers (optional) — PLCs (owner meant PLC, not PIC), Arduino, plug-and-play electronics
-14. Finding things in the NEC — ask the owner's state first
+3. Circuits ✅ — how a circuit works, series/parallel, open/short, overload, hot/neutral/ground, ground faults
+4. Switches, breakers, fuses, GFCI ✅ — switch types, why breakers trip, GFCI/AFCI
+5. Apprenticeship test prep ✅ — aptitude math + reading. `alongside: true` (owner, Dec 2026): never
+   locks Ch6; Start mixes in one prep lesson per SETTINGS.alongsideEvery later lessons.
+6. Wire, cords and plugs ✅ — wire types, wire colours, sleeving, plug types (NEMA), data cables (low voltage)
+7. Boxes, conduit and support ✅ — plastic vs steel boxes, when to use conduit, rigid vs flexible, routing, cable support
+8. How a house is wired ✅ — residential standards, service → panel → branch circuits
+9. Changing voltage ✅ — transformers, power supplies
+10. Commercial wiring ✅ — commercial standards, 3-phase
+11. Motors, relays and controls ✅
+12. Enclosures and control panels ✅ — enclosure types, NEMA/IP environmental ratings, DIN rail, cabinets
+13. Controllers (optional) ✅ — `optional: true`: never locks Ch14, Start suggests it last. PLCs (owner meant PLC, not PIC), Arduino, plug-and-play electronics
+14. Finding things in the NEC ✅ — owner: Maine (2023 NEC; 2026 from July 2026, check) + Montana (2020).
+    Use article-level refs stable across editions; say Claude can be wrong.
 Electrician math is taught inside the chapters that use it (owner's choice).
 Build one chapter at a time. Each chapter is split into sections.
 
@@ -134,10 +134,12 @@ Build one chapter at a time. Each chapter is split into sections.
 - `js/version.js` version + date · `js/cloud.js` Firebase · `js/outbox.js` save queue
 - `js/speech.js` voice · `js/math/parse.js` typed math → tree → LaTeX · `js/device.js`
 - `js/app.js` home + router (#/, #/learn/<id>) · `js/lesson.js` screen player · `js/progress.js`
-- `js/visuals/` interactive pictures, registered by kind in `index.js`
+- `js/visuals/` interactive pictures, registered by kind in `index.js` (`circuit.js` = Ch3+ sandbox:
+  series/parallel, switch, break, short, breaker, GFCI leak; pure `solve()` is tested)
 - `content/electrician/course.js` chapters → sections; each ready section is a file in `chN/`
   with `screens` (types: choice, goal, sort, number, order, lab, recap — documented at the top of
   `ch1/voltage-current-resistance.js`). `js/lab.js` checks real-lab readings.
+  A choice screen may have `passage` (reading text shown above the question, read aloud first).
 - Resource page `js/reference.js` (#/reference): each section's `reference` { terms, formulas, steps }
   shows once its lesson is finished (owner's choice). Every new section needs one (tests check).
 - `plumbing.html` = the Stage 1 test page.

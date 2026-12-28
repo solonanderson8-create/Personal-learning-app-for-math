@@ -83,14 +83,18 @@ Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 Session timer (12/3 default), progress map, today/this week, text size + letter spacing,
 themes, home-screen install.
 
-## Stage 7 — Chapters 3–14 🔨 (owner, Dec 28 2026: "build them all, then test")
+## Stage 7 — Chapters 3–14 ✅ built, waiting for the owner to test (owner, Dec 28 2026: "build them all, then test")
 Owner chose to build every chapter before testing (Claude warned: mistakes can repeat). Commit per chapter.
 Owner's states: **Maine** (2023 NEC from July 2024; board adopted 2026 NEC for work from July 2026, check) and
 **Montana** (2020 NEC since June 2022). Teach article-level NEC refs that are stable across 2020/2023/2026.
 Ch5 = `alongside: true`: never locks Ch6; one prep lesson per 2 later lessons (SETTINGS.alongsideEvery).
 ✅ Ch3 Circuits (7) + circuit sandbox `js/visuals/circuit.js` (series/parallel, break, short, breaker, GFCI leak)
 ✅ Ch4 Switches/fuses/breakers/sizing/GFCI/AFCI (6) · ✅ Ch5 Test prep (6; `passage` field on choice screens)
-⬜ Ch6 … Ch14. Tool: scratchpad playch.mjs plays every screen of named chapters on 3 sizes.
+✅ Ch6 Wire/cords/plugs (6) · ✅ Ch7 Boxes/conduit/bending (5) · ✅ Ch8 House wiring (5) · ✅ Ch9 Transformers (3)
+✅ Ch10 Commercial (3) · ✅ Ch11 Motors/controls (4) · ✅ Ch12 Enclosures (3) · ✅ Ch13 Controllers (3, `optional`)
+✅ Ch14 NEC (4). v0.8.0: 72 sections, 568 cards. New generators: box-fill, bend-stub, bend-offset + Ch5/8–11 ones.
+Checked by a play-test script (every screen, iPad/Quest/phone sizes); NOT yet reviewed by an electrician.
+Next: owner tests; fix what they flag ("this looks wrong" button). Then Stage 6 Comfort (not started).
 
 ## Then, one chapter per stage
 Chapters 3–14 from CLAUDE.md, in order (reordered Dec 2026: test prep is Ch5, transformers Ch9

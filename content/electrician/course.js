@@ -149,7 +149,16 @@ export const course = {
         { id: 'microcontrollers', title: 'Arduino and small electronics', load: () => import('./ch13/microcontrollers.js') },
       ],
     },
-    { id: 'ch14', title: 'Finding things in the NEC', sections: [] },
+    {
+      id: 'ch14',
+      title: 'Finding things in the NEC',
+      sections: [
+        { id: 'which-edition', title: 'Which code book?', load: () => import('./ch14/which-edition.js') },
+        { id: 'nec-layout', title: 'How the NEC is laid out', load: () => import('./ch14/nec-layout.js') },
+        { id: 'reading-rules', title: 'Reading a code reference', load: () => import('./ch14/reading-rules.js') },
+        { id: 'finding-fast', title: 'Finding rules fast', load: () => import('./ch14/finding-fast.js') },
+      ],
+    },
   ],
 };
 
