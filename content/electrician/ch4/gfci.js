@@ -1,0 +1,95 @@
+// Chapter 4, section 5: GFCI. Protects people by comparing what goes out with what comes back.
+
+export const section = {
+  id: 'gfci',
+  title: 'GFCI',
+  screens: [
+    {
+      type: 'choice',
+      prompt: 'A bank counts money out and money back in. If $5 is missing, something leaked. A GFCI does this with…',
+      options: ['Current on the hot vs the neutral', 'Voltage', 'Wire colour'],
+      correct: 0,
+      why: { 1: 'It doesn’t watch voltage. It counts current.', 2: 'It can’t see colours.' },
+      explain: 'Out on the hot should equal back on the neutral. If about **5 mA** is missing, it is leaking (maybe through you), and the GFCI trips in about **1/40 of a second**.',
+    },
+    {
+      type: 'goal',
+      prompt: 'Make a leak on this GFCI-protected circuit.',
+      visual: { kind: 'circuit', layout: 'parallel', n: 2, closed: true, gfci: true, unlock: ['leak'] },
+      target: { gfciTripped: true },
+      explain: 'Tripped. That fast cut is what turns a deadly shock into a nasty jolt.',
+    },
+    {
+      type: 'sort',
+      prompt: 'Where does a house need GFCI protection? (NEC 210.8; the exact list depends on your code edition.)',
+      bins: ['GFCI needed', 'Usually not on the list'],
+      items: [
+        { label: 'Bathroom outlets', bin: 0, why: 'Water + people = GFCI.' },
+        { label: 'Kitchen countertop outlets', bin: 0, why: 'Sinks and wet hands.' },
+        { label: 'Garage outlets', bin: 0, why: 'Concrete floors, tools, water.' },
+        { label: 'Outdoor outlets', bin: 0, why: 'Rain and wet ground.' },
+        { label: 'Unfinished basement', bin: 0, why: 'Damp floors.' },
+        { label: 'Outlet within 6 ft of a sink', bin: 0, why: 'Near water.' },
+        { label: 'A bedroom ceiling light', bin: 1, why: 'Dry location, out of reach. (Bedrooms need AFCI instead: next section.)' },
+      ],
+      explain: 'Rule of thumb: **near water or the ground → GFCI**. Maine uses the 2023 NEC and Montana the 2020 NEC, and the 210.8 list grew between them. Check the edition you work under.',
+    },
+    {
+      type: 'choice',
+      prompt: 'One GFCI outlet can protect other outlets after it. How?',
+      options: ['Wire them to its LOAD terminals', 'Plug them into it', 'Put them on the same breaker'],
+      correct: 0,
+      why: { 1: 'Plugging in protects only what is plugged in.', 2: 'Same breaker doesn’t mean protected.' },
+      explain: 'A GFCI outlet has **LINE** (power in) and **LOAD** (protected out) terminals. Outlets on LOAD are protected too. Label them "GFCI protected".',
+    },
+    {
+      type: 'order',
+      prompt: 'Monthly test of a GFCI outlet. Tap in order.',
+      items: [
+        { label: 'Plug in a lamp and turn it on', why: 'First you need something to see the power go off.' },
+        { label: 'Press TEST', why: 'TEST makes a small fake leak.' },
+        { label: 'Check the lamp goes off', why: 'Off = it tripped = it works.' },
+        { label: 'Press RESET', why: 'RESET brings the power back.' },
+      ],
+      explain: 'If the lamp stays on after TEST, the GFCI is bad and must be replaced. GFCIs can wear out.',
+    },
+    {
+      type: 'choice',
+      prompt: 'An old house has 2-wire outlets with no ground. Can a GFCI still protect people there?',
+      options: ['Yes: it compares hot and neutral, it doesn’t need ground', 'No, never', 'Only with a 3-prong adapter'],
+      correct: 0,
+      why: { 1: 'It works without ground, because it counts current, not ground.', 2: 'Adapters don’t add a ground.' },
+      explain: 'The NEC allows a GFCI as a replacement in ungrounded spots, marked **"No equipment ground"** (406.4(D)).',
+    },
+    {
+      type: 'recap',
+      prompt: 'Recap',
+      columns: ['GFCI', ''],
+      rows: [
+        ['Watches', 'Hot vs neutral current'],
+        ['Trips at', 'About 5 mA, in about 1/40 s'],
+        ['Protects', 'People'],
+        ['Where', 'Near water or ground (NEC 210.8)'],
+        ['Test', 'Monthly: TEST, then RESET'],
+      ],
+      note: 'LINE = power in. LOAD = protected out.',
+    },
+  ],
+  reference: {
+    terms: [
+      { term: 'GFCI', meaning: 'Ground-fault circuit interrupter. Trips when hot and neutral currents differ by about 5 mA.' },
+      { term: 'LINE terminals', meaning: 'Where power comes in to a GFCI outlet.' },
+      { term: 'LOAD terminals', meaning: 'Power out to outlets the GFCI also protects.' },
+    ],
+    steps: [{ title: 'Test a GFCI', steps: ['Plug in a lamp, turn it on', 'Press TEST: the lamp must go off', 'Press RESET: the lamp comes back', 'Stays on after TEST? Replace the GFCI'] }],
+  },
+  cards: [
+    { id: 'gfci.compare', type: 'pick', prompt: 'A GFCI compares…', options: ['Hot and neutral current', 'Voltage and ground', 'Two breakers', 'Wire colours'], correct: 0 },
+    { id: 'gfci.ma', type: 'pick', prompt: 'A GFCI trips at about…', options: ['5 mA', '15 A', '50 A', '0.5 A'], correct: 0 },
+    { id: 'gfci.where', type: 'pick', prompt: 'Which spot needs GFCI?', options: ['Bathroom', 'Bedroom ceiling light', 'Closet light', 'Doorbell'], correct: 0 },
+    { id: 'gfci.load', type: 'pick', prompt: 'Outlets wired to a GFCI’s … terminals are protected too.', options: ['LOAD', 'LINE', 'Ground', 'Test'], correct: 0 },
+    { id: 'gfci.test', type: 'pick', prompt: 'How often should you test a GFCI?', options: ['Monthly', 'Never', 'Every 10 years', 'Only after a storm'], correct: 0 },
+    { id: 'gfci.no-ground', type: 'pick', prompt: 'Does a GFCI need a ground wire to protect people?', options: ['No', 'Yes', 'Only outdoors', 'Only in kitchens'], correct: 0 },
+    { id: 'gfci.protects', type: 'type', prompt: 'A breaker protects wire. A GFCI protects …', answer: 'people', accept: ['person', 'humans'] },
+  ],
+};
