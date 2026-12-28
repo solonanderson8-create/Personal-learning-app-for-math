@@ -83,6 +83,15 @@ Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
 Session timer (12/3 default), progress map, today/this week, text size + letter spacing,
 themes, home-screen install.
 
+## Stage 7 — Chapters 3–14 🔨 (owner, Dec 28 2026: "build them all, then test")
+Owner chose to build every chapter before testing (Claude warned: mistakes can repeat). Commit per chapter.
+Owner's states: **Maine** (2023 NEC from July 2024; board adopted 2026 NEC for work from July 2026, check) and
+**Montana** (2020 NEC since June 2022). Teach article-level NEC refs that are stable across 2020/2023/2026.
+Ch5 = `alongside: true`: never locks Ch6; one prep lesson per 2 later lessons (SETTINGS.alongsideEvery).
+✅ Ch3 Circuits (7) + circuit sandbox `js/visuals/circuit.js` (series/parallel, break, short, breaker, GFCI leak)
+✅ Ch4 Switches/fuses/breakers/sizing/GFCI/AFCI (6) · ✅ Ch5 Test prep (6; `passage` field on choice screens)
+⬜ Ch6 … Ch14. Tool: scratchpad playch.mjs plays every screen of named chapters on 3 sizes.
+
 ## Then, one chapter per stage
 Chapters 3–14 from CLAUDE.md, in order (reordered Dec 2026: test prep is Ch5, transformers Ch9
 before commercial Ch10). Ask the owner's state before Chapter 14 (NEC).
