@@ -38,7 +38,7 @@ export const JACKS = {
 export const TARGETS = {
   none: { name: 'Nothing (air)', ohms: Infinity, look: 'air' },
   probes: { name: 'Each other', ohms: 0.1, look: 'together' },
-  '9v': { name: '9 V battery', volts: 9.38, look: '9v', label: '9 V' },
+  '9v': { name: '9 V battery', volts: 9.38, look: 'nine', label: '9 V' },
   aa: { name: 'AA battery', volts: 1.56, look: 'aa', label: 'AA 1.5 V' },
   oldaa: { name: 'Old AA battery', volts: 1.12, look: 'aa', label: 'Old AA' },
   wire: { name: 'Copper wire', ohms: 0.3, look: 'copper' },
@@ -149,10 +149,10 @@ function segment(i) {
 
 // The thing under the probes, drawn in a 400 × 160 box. Returns where the two probe tips land.
 const LOOKS = {
-  air: () => [[150, 80], [250, 80]],
-  together: () => [[198, 80], [202, 80]],
-  '9v': (g, t) => {
-    el('rect', { x: 150, y: 58, width: 100, height: 94, rx: 8, class: 't-body' }, g);
+  air: () => [[140, 80], [260, 80]],
+  together: () => [[198, 50], [202, 50]],
+  nine: (g, t) => {
+    el('rect', { x: 150, y: 58, width: 100, height: 88, rx: 8, class: 't-body' }, g);
     el('rect', { x: 150, y: 58, width: 100, height: 22, rx: 6, class: 't-band' }, g);
     el('rect', { x: 166, y: 44, width: 18, height: 16, rx: 3, class: 't-metal' }, g);
     el('rect', { x: 212, y: 44, width: 26, height: 16, rx: 6, class: 't-metal' }, g);
@@ -199,10 +199,11 @@ function text(g, x, y, words, cls) {
 }
 
 // One probe: metal tip at (x, y), handle running out to its side, cable to the edge.
-function drawProbe(g, lead, side, [x, y], plugged) {
+function drawProbe(g, lead, side, [x, y], plugged, look) {
   const dir = side === 'left' ? -1 : 1;
-  const hx = side === 'left' ? 48 : 352;
-  const hy = 80;
+  const reach = look === 'together' ? 90 : 110;
+  const hx = side === 'left' ? Math.max(48, x - reach) : Math.min(352, x + reach);
+  const hy = look === 'together' ? 100 : 80;
   const edge = side === 'left' ? 4 : 396;
   const p = el('g', { class: `t-probe ${lead}` }, g);
   const end = plugged ? edge : edge - dir * 14;
@@ -210,7 +211,7 @@ function drawProbe(g, lead, side, [x, y], plugged) {
   if (!plugged) el('circle', { cx: end, cy: hy + 30, r: 7, class: `m-plug ${lead}` }, p);
   el('path', { d: `M ${hx} ${hy} L ${x} ${y}`, class: 't-tip' }, p);
   const len = Math.hypot(x - hx, y - hy);
-  const k = Math.min(0.6, 34 / len);
+  const k = 1 - Math.min(30, len * 0.45) / len;
   el('path', { d: `M ${hx} ${hy} L ${hx + (x - hx) * k} ${hy + (y - hy) * k}`, class: 't-handle' }, p);
   text(g, hx, hy - 20, lead === 'red' ? 'Red' : 'Black', 't-caption');
 }
@@ -221,8 +222,8 @@ function drawTarget(svg, s) {
   const g = el('g', { class: `t-thing ${t.look}` }, svg);
   const [left, right] = LOOKS[t.look](g, t);
   const sides = probeSides(s);
-  drawProbe(svg, sides.left, 'left', left, !!s[sides.left]);
-  drawProbe(svg, sides.right, 'right', right, !!s[sides.right]);
+  drawProbe(svg, sides.left, 'left', left, !!s[sides.left], t.look);
+  drawProbe(svg, sides.right, 'right', right, !!s[sides.right], t.look);
   if (t.look === 'air') text(g, 200, 140, 'In the air', 't-caption');
   if (t.look === 'together') text(g, 200, 140, 'Tips touching', 't-caption');
   const what = 'volts' in t
