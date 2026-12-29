@@ -71,6 +71,8 @@ Old Stage 1 page kept at `plumbing.html` (link at the bottom of home).
    against a believable range; skippable if no parts yet; skipped labs are not tracked yet).
 ✅ 7 sections, 57 cards: Why shock hurts · Arc flash · Meet your meter · Measuring volts (+ real lab) ·
    Continuity (+ real lab as a sort) · Live-dead-live + LOTO · Safe home labs + shopping list.
+✅ v0.8.1 (owner flagged): the meter now draws what the probes touch (battery, wire, resistor) with both
+   probes on it. Each target in `TARGETS` has a `look`; Wire A/B/C look the same so the break stays hidden.
 ⬜ Chapter 2 is locked until the owner passes the Chapter 1 test (by design).
 ⬜ Later: track skipped labs and offer them again.
 

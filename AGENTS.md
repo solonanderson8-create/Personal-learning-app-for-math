@@ -29,7 +29,7 @@ Read these three files at the start of every session, in this order:
 - **Before building a new stage**, ask your questions, then show a short plan, then build.
 - Build in small stages. Every stage ends with something they can open and try.
 
-## 3. Current status (v0.8.0)
+## 3. Current status (v0.8.1)
 
 - **All 14 chapters are built**: 72 sections, 568 flashcards and 136 automated tests, all passing.
 - Chapters 1–2 were tested by the owner on the iPad.
@@ -105,7 +105,7 @@ node tools/playtest.mjs ch3 ch4     # needs playwright; SHOTS=1 saves screenshot
 2. Run `npm run cards` if content changed.
 3. Run `npm test`. It must show 0 failures.
 4. Run `tools/playtest.mjs` on the chapters you touched. It should report 0 problems and no page errors.
-   - It can't drive the Ch1–2 interactive pictures (atom, tester, flow-loop, shock, meter). Check those by hand.
+   - It can't drive the Ch1–2 interactive pictures (atom, tester, flow-loop, shock). Check those by hand.
 5. Bump `VERSION` and `BUILT` in `js/version.js`.
 6. Commit to `main` and push. That is "publishing": Pages deploys `main` automatically.
 7. Tell the owner the test result in **one line**, and what to try, one step per line.

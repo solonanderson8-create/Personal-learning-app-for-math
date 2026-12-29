@@ -33,19 +33,26 @@ export const JACKS = {
 };
 
 // Things the probes can touch. Batteries have volts; everything else has ohms (Infinity = no path).
+// `look` picks the picture drawn beside the meter. Wires A, B and C share one look on purpose:
+// the break in Wire B is hidden inside the insulation.
 export const TARGETS = {
-  none: { name: 'Nothing (air)', ohms: Infinity },
-  probes: { name: 'Each other', ohms: 0.1 },
-  '9v': { name: '9 V battery', volts: 9.38 },
-  aa: { name: 'AA battery', volts: 1.56 },
-  oldaa: { name: 'Old AA battery', volts: 1.12 },
-  wire: { name: 'Copper wire', ohms: 0.3 },
-  broken: { name: 'Broken wire', ohms: Infinity },
-  'wire-a': { name: 'Wire A', ohms: 0.3 },
-  'wire-b': { name: 'Wire B', ohms: Infinity },
-  'wire-c': { name: 'Wire C', ohms: 0.4 },
-  res: { name: '100 Ω resistor', ohms: 99.6 },
+  none: { name: 'Nothing (air)', ohms: Infinity, look: 'air' },
+  probes: { name: 'Each other', ohms: 0.1, look: 'together' },
+  '9v': { name: '9 V battery', volts: 9.38, look: 'nine', label: '9 V' },
+  aa: { name: 'AA battery', volts: 1.56, look: 'aa', label: 'AA 1.5 V' },
+  oldaa: { name: 'Old AA battery', volts: 1.12, look: 'aa', label: 'Old AA' },
+  wire: { name: 'Copper wire', ohms: 0.3, look: 'copper' },
+  broken: { name: 'Broken wire', ohms: Infinity, look: 'broken' },
+  'wire-a': { name: 'Wire A', ohms: 0.3, look: 'cable', label: 'A' },
+  'wire-b': { name: 'Wire B', ohms: Infinity, look: 'cable', label: 'B' },
+  'wire-c': { name: 'Wire C', ohms: 0.4, look: 'cable', label: 'C' },
+  res: { name: '100 Ω resistor', ohms: 99.6, look: 'res', label: '100 Ω' },
 };
+
+// Which probe touches which side of the thing. The + end of a battery is always drawn on the left.
+export function probeSides(s) {
+  return s.flipped ? { left: 'black', right: 'red' } : { left: 'red', right: 'black' };
+}
 
 export const BEEP_BELOW = 50; // ohms; many meters beep below roughly 30–50 Ω
 const LATER = ['hz', 'cap', 'temp', 'ua', 'ma', 'a', 'ncv'];
@@ -138,6 +145,91 @@ function segment(i) {
   const [x1, y1] = polar(R2, a + 11); const [x2, y2] = polar(R2, a - 11);
   const [x3, y3] = polar(R1, a - 11); const [x4, y4] = polar(R1, a + 11);
   return `M ${x1} ${y1} A ${R2} ${R2} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${R1} ${R1} 0 0 0 ${x4} ${y4} Z`;
+}
+
+// The thing under the probes, drawn in a 400 × 160 box. Returns where the two probe tips land.
+const LOOKS = {
+  air: () => [[140, 80], [260, 80]],
+  together: () => [[198, 50], [202, 50]],
+  nine: (g, t) => {
+    el('rect', { x: 150, y: 58, width: 100, height: 88, rx: 8, class: 't-body' }, g);
+    el('rect', { x: 150, y: 58, width: 100, height: 22, rx: 6, class: 't-band' }, g);
+    el('rect', { x: 166, y: 44, width: 18, height: 16, rx: 3, class: 't-metal' }, g);
+    el('rect', { x: 212, y: 44, width: 26, height: 16, rx: 6, class: 't-metal' }, g);
+    text(g, 175, 76, '+', 't-sign on-band'); text(g, 225, 76, '−', 't-sign on-band');
+    text(g, 200, 124, t.label, 't-label big');
+    return [[175, 46], [225, 46]];
+  },
+  aa: (g, t) => {
+    el('rect', { x: 108, y: 70, width: 12, height: 20, rx: 3, class: 't-metal' }, g);
+    el('rect', { x: 118, y: 52, width: 170, height: 56, rx: 8, class: 't-body' }, g);
+    el('rect', { x: 118, y: 52, width: 30, height: 56, rx: 6, class: 't-band' }, g);
+    el('rect', { x: 286, y: 60, width: 6, height: 40, rx: 2, class: 't-metal' }, g);
+    text(g, 133, 88, '+', 't-sign on-band'); text(g, 270, 88, '−', 't-sign');
+    text(g, 204, 87, t.label, 't-label');
+    return [[108, 80], [292, 80]];
+  },
+  copper: (g) => {
+    el('path', { d: 'M 110 80 C 150 50, 170 110, 200 80 S 250 50, 290 80', class: 't-copper' }, g);
+    return [[110, 80], [290, 80]];
+  },
+  broken: (g) => {
+    el('path', { d: 'M 110 80 C 140 60, 160 100, 186 84', class: 't-copper' }, g);
+    el('path', { d: 'M 214 76 C 240 60, 260 100, 290 80', class: 't-copper' }, g);
+    text(g, 200, 128, 'gap', 't-caption');
+    return [[110, 80], [290, 80]];
+  },
+  cable: (g, t) => {
+    el('path', { d: 'M 110 80 H 290', class: 't-copper' }, g);
+    el('rect', { x: 130, y: 68, width: 140, height: 24, rx: 6, class: 't-jacket' }, g);
+    text(g, 200, 87, t.label, 't-label');
+    return [[110, 80], [290, 80]];
+  },
+  res: (g, t) => {
+    el('path', { d: 'M 110 80 H 290', class: 't-lead' }, g);
+    el('rect', { x: 150, y: 62, width: 100, height: 36, rx: 14, class: 't-res' }, g);
+    [168, 186, 204, 228].forEach((x, i) => el('rect', { x, y: 62, width: 8, height: 36, class: `t-stripe s${i}` }, g));
+    text(g, 200, 128, t.label, 't-caption');
+    return [[110, 80], [290, 80]];
+  },
+};
+
+function text(g, x, y, words, cls) {
+  el('text', { x, y, 'text-anchor': 'middle', class: cls }, g).textContent = words;
+}
+
+// One probe: metal tip at (x, y), handle running out to its side, cable to the edge.
+function drawProbe(g, lead, side, [x, y], plugged, look) {
+  const dir = side === 'left' ? -1 : 1;
+  const reach = look === 'together' ? 90 : 110;
+  const hx = side === 'left' ? Math.max(48, x - reach) : Math.min(352, x + reach);
+  const hy = look === 'together' ? 100 : 80;
+  const edge = side === 'left' ? 4 : 396;
+  const p = el('g', { class: `t-probe ${lead}` }, g);
+  const end = plugged ? edge : edge - dir * 14;
+  el('path', { d: `M ${hx} ${hy} C ${hx + dir * 30} ${hy}, ${end - dir * 20} ${hy + 30}, ${end} ${hy + 30}`, class: 'm-cable ' + lead }, p);
+  if (!plugged) el('circle', { cx: end, cy: hy + 30, r: 7, class: `m-plug ${lead}` }, p);
+  el('path', { d: `M ${hx} ${hy} L ${x} ${y}`, class: 't-tip' }, p);
+  const len = Math.hypot(x - hx, y - hy);
+  const k = 1 - Math.min(30, len * 0.45) / len;
+  el('path', { d: `M ${hx} ${hy} L ${hx + (x - hx) * k} ${hy + (y - hy) * k}`, class: 't-handle' }, p);
+  text(g, hx, hy - 20, lead === 'red' ? 'Red' : 'Black', 't-caption');
+}
+
+function drawTarget(svg, s) {
+  svg.innerHTML = '';
+  const t = TARGETS[s.target] || TARGETS.none;
+  const g = el('g', { class: `t-thing ${t.look}` }, svg);
+  const [left, right] = LOOKS[t.look](g, t);
+  const sides = probeSides(s);
+  drawProbe(svg, sides.left, 'left', left, !!s[sides.left], t.look);
+  drawProbe(svg, sides.right, 'right', right, !!s[sides.right], t.look);
+  if (t.look === 'air') text(g, 200, 140, 'In the air', 't-caption');
+  if (t.look === 'together') text(g, 200, 140, 'Tips touching', 't-caption');
+  const what = 'volts' in t
+    ? `${t.name}. Red probe on ${s.flipped ? 'minus' : 'plus'}, black probe on ${s.flipped ? 'plus' : 'minus'}.`
+    : `Probes on: ${t.name}.`;
+  svg.setAttribute('aria-label', what);
 }
 
 let audio = null;
@@ -253,6 +345,8 @@ export function mount(host, initial, onChange = () => {}) {
   buttons.push(...targetChips.map((x) => x.b));
   let flipChip = null;
   if (unlock.has('flip')) { flipChip = chip(row('Probes'), 'Swap red and black', () => { if (!locked) { state.flipped = !state.flipped; changed(); } }); buttons.push(flipChip); }
+  // The picture of what the probes touch (only on screens where the probes touch something).
+  const bench = el('svg', { viewBox: '0 0 400 160', role: 'img', class: 'm-bench' }, controls);
   const note = document.createElement('p');
   note.className = 'm-note'; note.setAttribute('aria-live', 'polite');
   controls.appendChild(note);
@@ -311,6 +405,9 @@ export function mount(host, initial, onChange = () => {}) {
     }
     for (const lead of ['red', 'black']) (leadChips[lead] || []).forEach(({ j, b }) => b.setAttribute('aria-pressed', String(state[lead] === j)));
     targetChips.forEach(({ id, b }) => b.setAttribute('aria-pressed', String(id === state.target)));
+    const showBench = unlock.has('target') || state.target !== 'none';
+    bench.style.display = showBench ? '' : 'none';
+    if (showBench) drawTarget(bench, state);
     flipChip?.setAttribute('aria-pressed', String(state.flipped));
     note.textContent = {
       short: '⚠ Short circuit through the meter! The red lead is in an amps hole.',

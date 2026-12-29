@@ -1,9 +1,32 @@
 // Plays every screen of the chapters named on the command line, on iPad, Quest and phone sizes.
 // usage: python3 -m http.server 8772 (in the repo root), then: node tools/playtest.mjs ch3 [ch4 ...]
-// SHOTS=1 saves screenshots to shots/. Only 'circuit' goal screens have a driver (Ch1-2 visuals don't).
+// SHOTS=1 saves screenshots to shots/. Only 'circuit' and 'meter' goal screens have a driver (other Ch1-2 visuals don't).
 import pw from 'playwright'; // npm i -D playwright (or a global install)
 import { course } from '../content/electrician/course.js';
 import { solve } from '../js/visuals/circuit.js';
+import { DIAL, JACKS, TARGETS, defaultMode } from '../js/visuals/meter.js';
+
+// meter: plug the leads, turn the dial, press FUNC, pick what the probes touch.
+async function driveMeter(p, v, target) {
+  const m = p.locator('.visual.meter');
+  for (const lead of ['black', 'red']) {
+    if (target[lead]) await m.getByRole('button', { name: `${lead} lead into ${JACKS[target[lead]].long}`, exact: true }).click();
+  }
+  let dial = v.dial ?? 'off'; let mode = v.mode ?? defaultMode(dial);
+  if (target.dial && target.dial !== dial) {
+    const at = (id) => DIAL.findIndex((d) => d.id === id);
+    const diff = at(target.dial) - at(dial);
+    const btn = m.getByRole('button', { name: diff > 0 ? 'Turn the dial forward' : 'Turn the dial back' });
+    for (let i = 0; i < Math.abs(diff); i++) await btn.click();
+    dial = target.dial; mode = defaultMode(dial);
+  }
+  if (target.mode) {
+    const modes = DIAL.find((d) => d.id === dial).modes;
+    const n = (modes.indexOf(target.mode) - modes.indexOf(mode) + modes.length) % modes.length;
+    for (let i = 0; i < n; i++) await m.locator('button.chip', { hasText: 'FUNC' }).click();
+  }
+  if (target.target) await m.locator('button.chip').filter({ hasText: new RegExp(`^${TARGETS[target.target].name.replace(/[()]/g, '\\$&')}$`) }).click();
+}
 const { chromium } = pw;
 const SITE = 'http://localhost:8772/';
 const OUT = new URL('../shots/', import.meta.url).pathname; // gitignored
@@ -68,6 +91,9 @@ for (const [name, vp] of sizes) {
           } else if (sc.type === 'goal') {
             if (sc.visual.kind === 'circuit') {
               for (const idx of circuitPlan(sc.visual, sc.target)) await p.locator('.visual.circuit .controls button').nth(idx).click();
+            } else if (sc.visual.kind === 'meter') {
+              await driveMeter(p, sc.visual, sc.target);
+              if (sc.target.target && !(await p.locator(`.m-bench .t-thing.${TARGETS[sc.target.target].look}`).count())) throw new Error('no picture of ' + sc.target.target);
             } else throw new Error('no driver for goal kind ' + sc.visual.kind);
             await p.click('.check');
             await p.waitForSelector('.feedback.good', { timeout: 3000 });
