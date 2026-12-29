@@ -1,3 +1,3 @@
 // Bump both on every publish so you can see an update arrived.
-export const VERSION = '0.8.0';
-export const BUILT = '2026-12-28';
+export const VERSION = '0.8.1';
+export const BUILT = '2026-12-29';

@@ -40,6 +40,12 @@
   --meter-grip: #2e3036;
   --meter-jack: #111111;
   --meter-com: #777777;
+  --battery: #2f4f7a;
+  --battery-band: #e0a526;
+  --battery-text: #ffffff;
+  --metal: #a7adb5;
+  --jacket: #3d7a4f;
+  --resistor: #e3c79a;
   --font-size: 20px;
   --letter-spacing: 0.02em;
   color-scheme: light;
@@ -86,6 +92,12 @@
   --meter-grip: #2e3036;
   --meter-jack: #111111;
   --meter-com: #777777;
+    --battery: #3d64a0;
+    --battery-band: #c98a14;
+    --battery-text: #ffffff;
+    --metal: #c3c8cf;
+    --jacket: #4a9460;
+    --resistor: #d8b98a;
     color-scheme: dark;
   }
 }
@@ -420,6 +432,28 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
 .m-dial-now { font-weight: 700; padding: 0 6px; }
 .m-note { margin: 0; font-weight: 600; min-height: 1.2em; }
 
+/* What the probes touch */
+.visual.meter svg.m-bench { max-height: 170px; max-width: 440px; background: var(--bg); border-radius: 12px; }
+.t-body { fill: var(--battery); }
+.t-band { fill: var(--battery-band); }
+.t-metal { fill: var(--metal); }
+.t-sign { fill: var(--battery-text); font-size: 22px; font-weight: 800; font-family: inherit; }
+.t-sign.on-band { fill: var(--meter-label); }
+.t-label { fill: var(--battery-text); font-size: 18px; font-weight: 700; font-family: inherit; }
+.t-label.big { font-size: 28px; }
+.t-caption { fill: var(--text); font-size: 16px; font-weight: 700; font-family: inherit; }
+.t-copper { fill: none; stroke: var(--copper); stroke-width: 8; stroke-linecap: round; }
+.t-jacket { fill: var(--jacket); }
+.t-lead { fill: none; stroke: var(--metal); stroke-width: 5; stroke-linecap: round; }
+.t-res { fill: var(--resistor); }
+.t-stripe.s0, .t-stripe.s2 { fill: var(--copper); }
+.t-stripe.s1 { fill: var(--meter-knob); }
+.t-stripe.s3 { fill: var(--battery-band); }
+.t-tip { fill: none; stroke: var(--metal); stroke-width: 5; stroke-linecap: round; }
+.t-handle { fill: none; stroke-width: 16; stroke-linecap: round; }
+.t-probe.red .t-handle { stroke: var(--lead-red); }
+.t-probe.black .t-handle { stroke: var(--lead-black); }
+
 /* --- Shock picture --- */
 .shock-source { fill: var(--surface); stroke: var(--pipe); stroke-width: 3; }
 .shock-slot { fill: var(--text); }
@@ -448,6 +482,7 @@ code { font-size: 0.95em; background: var(--bg); padding: 2px 6px; border-radius
 
 @media (max-height: 760px) {
   .visual.meter svg { max-height: 300px; }
+  .visual.meter svg.m-bench { max-height: 130px; }
   .meter-controls { gap: 6px; }
   .meter-controls .chip { min-height: 42px; padding: 6px 12px; }
   .visual.shock svg { max-height: 170px; }

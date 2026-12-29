@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { read, hint, TARGETS } from '../js/visuals/meter.js';
+import { read, hint, probeSides, TARGETS } from '../js/visuals/meter.js';
 import { milliamps, bandFor } from '../js/visuals/shock.js';
 
 const base = { dial: 'v', mode: 'dc', red: 'v', black: 'com', target: '9v', flipped: false };
@@ -54,4 +54,12 @@ test('shock: Ohm’s law in milliamps and the bands', () => {
   assert.equal(bandFor(1.2).id, 'tingle');
   assert.equal(bandFor(12).id, 'cant-let-go');
   assert.equal(bandFor(120).id, 'deadly');
+});
+
+test('meter: every target has a picture, and swapped probes swap sides', () => {
+  for (const [id, t] of Object.entries(TARGETS)) assert.ok(t.look, `${id} needs a look`);
+  assert.equal(TARGETS['wire-b'].look, TARGETS['wire-a'].look, 'the hidden break must not show');
+  assert.equal(TARGETS['wire-c'].look, TARGETS['wire-a'].look);
+  assert.deepEqual(probeSides(base), { left: 'red', right: 'black' });
+  assert.deepEqual(probeSides({ ...base, flipped: true }), { left: 'black', right: 'red' });
 });
