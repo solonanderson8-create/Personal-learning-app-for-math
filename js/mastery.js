@@ -8,6 +8,7 @@
 //   gap:     index into SETTINGS.reviewGapsDays for the next wait
 //   nextDue: 'YYYY-MM-DD' when the next review is due (null while learning)
 //   lastReview: day of the last review, so a section is reviewed at most once a day
+//   pendingReviewCard: first missed review card, cleared explicitly for cloud merges
 
 import { SETTINGS } from './settings.js';
 
@@ -26,7 +27,7 @@ export function addDays(day, n) {
 const gapDays = (gap) => SETTINGS.reviewGapsDays[Math.min(gap, SETTINGS.reviewGapsDays.length - 1)];
 
 export function learning() {
-  return { status: 'learning', streak: 0, tries: 0, reviews: 0, gap: 0, nextDue: null, lastReview: null };
+  return { status: 'learning', streak: 0, tries: 0, reviews: 0, gap: 0, nextDue: null, lastReview: null, pendingReviewCard: null };
 }
 
 // One practice card answered. Returns { state, event } where event is
@@ -52,7 +53,7 @@ export function isDue(state, day) {
 // One review finished. outcome: 'right' (first card right), 'second' (missed, then right),
 // 'fail' (missed twice → back to practice).
 export function review(state, outcome, day) {
-  const s = { ...state, lastReview: day };
+  const s = { ...state, lastReview: day, pendingReviewCard: null };
   if (outcome === 'fail') return { ...learning(), lastReview: day };
   if (outcome === 'right') {
     s.reviews += 1;

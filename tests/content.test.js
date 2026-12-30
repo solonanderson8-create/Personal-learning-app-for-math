@@ -226,6 +226,37 @@ test('every ready section has resource entries', async () => {
 import { readFileSync } from 'node:fs';
 import { buildCards } from '../tools/build-cards.js';
 
+test('NEC adoption dates agree across the lesson, recap and Montana quiz', async () => {
+  const { section } = await import('../content/electrician/ch14/which-edition.js');
+  const sort = section.screens.find((s) => s.type === 'sort');
+  const rows = Object.fromEntries(section.screens.at(-1).rows);
+  for (const [state, edition, date] of [['Maine', '2026 NEC', 'July 1, 2026'], ['Montana', '2023 NEC', 'September 26, 2026']]) {
+    const item = sort.items.find((i) => i.label === state);
+    assert.equal(sort.bins[item.bin], edition);
+    assert.ok(item.why.includes(date) && rows[state].includes(date) && rows[state].includes(edition));
+  }
+  const card = section.cards.find((c) => c.id === 'which-edition.montana');
+  assert.equal(card.options[card.correct], '2023');
+});
+
+test('load calculations distinguish the 2026 NEC from older editions', async () => {
+  const { section } = await import('../content/electrician/ch8/load-calc.js');
+  const { section: layout } = await import('../content/electrician/ch14/nec-layout.js');
+  const { section: service } = await import('../content/electrician/ch8/service.js');
+  for (const text of [section.screens.at(-1).note, layout.screens.at(-1).rows.flat().join(' '), service.screens[2].explain]) {
+    assert.match(text, /2026 NEC Article 120|Article 120 in the 2026 NEC/);
+    assert.match(text, /2020 and 2023 NEC Article 220|Article 220 in the 2020 and 2023 NEC/);
+  }
+  const article = section.cards.find((c) => c.id === 'load-calc.article');
+  assert.match(article.prompt, /2026/);
+  assert.equal(article.options[article.correct], '120');
+  const rate = section.cards.find((c) => c.id === 'load-calc.3');
+  assert.match(rate.prompt, /2023/);
+  assert.equal(rate.options[rate.correct], '3 VA');
+  assert.match(rate.explain, /2026 NEC.*2 VA.*service and feeder.*120\.41/);
+  assert.match(layout.cards.find((c) => c.id === 'nec-layout.comm').prompt, /2020 and 2023/);
+});
+
 test('cards.json is up to date and every widget card is valid (run: npm run cards)', async () => {
   const want = await buildCards();
   const have = JSON.parse(readFileSync(new URL('../cards.json', import.meta.url), 'utf8'));

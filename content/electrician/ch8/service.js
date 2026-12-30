@@ -1,4 +1,5 @@
 // Chapter 8, section 1: the service. From the pole to the panel.
+// https://www.nfpa.org/education-and-research/electrical/reorganization-of-the-national-electrical-code
 
 export const section = {
   id: 'service',
@@ -30,7 +31,7 @@ export const section = {
       options: ['100 A, 150 A, 200 A', '15 A and 20 A', '1000 A and up'],
       correct: 0,
       why: { 1: 'Those are branch circuits.', 2: 'That is large commercial.' },
-      explain: 'New homes are usually **200 A**. Electric heat, EV chargers and heat pumps push people to bigger services. The size is found with a **load calculation** (NEC Article 220).',
+      explain: 'New homes are often **200 A**. Electric heat and EV chargers can increase demand. For the **load calculation**, see Article 120 in the 2026 NEC or Article 220 in the 2020 and 2023 NEC.',
     },
     {
       type: 'choice',

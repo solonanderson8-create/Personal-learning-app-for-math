@@ -26,7 +26,7 @@ const RULES = {
   'percent-of': ([base, pct], a) => a === (base * pct) / 100,
   'solve-x': ([x, b, c], a) => x * a + b === c,
   'inches-feet': ([inches], a) => a === inches / 12,
-  'lighting-va': ([sq, per], a) => per === 3 && a === sq * 3,
+  'lighting-va': ([edition, sq, per], a) => edition === 2023 && per === 3 && a === sq * 3,
   'xfmr-volts': ([ratio, one, vin], a) => one === 1 && a === vin / ratio,
   'xfmr-amps': ([vin, ain, vout], a) => a === (vin * ain) / vout,
   'three-phase-watts': ([, v, amps], a) => a === Math.round(v * amps * 1.732),
