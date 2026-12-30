@@ -1,5 +1,6 @@
 // Chapter 14, section 1: what the NEC is, editions, and who decides.
-// Owner's states (Dec 2026): Maine (2023 NEC; board adopted 2026 for work from July 2026, check) and Montana (2020 NEC).
+// Maine: https://www.maine.gov/pfr/professionallicensing/professions/electricians
+// Montana: https://rules.mt.gov/policy-library-documents/application/pdf/fcdec99297270137cddedbfa29af74c621a6e6a8adaf63f3aa49d2671bbdd06f
 
 export const section = {
   id: 'which-edition',
@@ -15,13 +16,13 @@ export const section = {
     },
     {
       type: 'sort',
-      prompt: 'Your plans: Maine and Montana. Which edition did each use when this lesson was written (Dec 2026)?',
-      bins: ['2023 NEC', '2020 NEC'],
+      prompt: 'Which NEC edition applies to new installations in December 2026?',
+      bins: ['2026 NEC', '2023 NEC'],
       items: [
-        { label: 'Maine (from July 2024; the board has moved to 2026 for newer work, so check)', bin: 0, why: 'Maine adopted the 2023 NEC for installations from July 1, 2024, and has listed 2026 from July 1, 2026.' },
-        { label: 'Montana (statewide since 2022)', bin: 1, why: 'Montana adopted the 2020 NEC in 2022.' },
+        { label: 'Maine', bin: 0, why: 'Maine uses the 2026 NEC for installations starting on or after July 1, 2026.' },
+        { label: 'Montana', bin: 1, why: 'Montana adopted the 2023 NEC effective September 26, 2026.' },
       ],
-      explain: '**Always check** the state electrical board’s website before buying a book or taking an exam. Claude can be wrong, and adoptions change.',
+      explain: 'Maine: **2026 NEC** for installations starting on or after July 1, 2026. Montana: **2023 NEC** effective September 26, 2026. This lesson can be wrong. Check state amendments and the exam edition before buying a book.',
     },
     {
       type: 'choice',
@@ -46,8 +47,8 @@ export const section = {
       rows: [
         ['NEC = NFPA 70', 'New edition every 3 years'],
         ['Adopted by', 'States and cities'],
-        ['Maine', '2023 (2026 for newer work: check)'],
-        ['Montana', '2020'],
+        ['Maine', '2026 NEC for installations starting on or after July 1, 2026'],
+        ['Montana', '2023 NEC effective September 26, 2026'],
         ['Final say', 'The AHJ'],
       ],
       note: 'Check your state board. Log your hours.',
@@ -64,7 +65,7 @@ export const section = {
   cards: [
     { id: 'which-edition.3', type: 'pick', prompt: 'A new NEC edition comes out every…', options: ['3 years', 'Year', '5 years', '10 years'], correct: 0 },
     { id: 'which-edition.ahj', type: 'pick', prompt: 'The final say on a job belongs to…', options: ['The AHJ', 'The homeowner', 'The helper', 'The supply house'], correct: 0 },
-    { id: 'which-edition.montana', type: 'pick', prompt: 'Montana’s adopted NEC (Dec 2026):', options: ['2020', '2023', '2017', '2026'], correct: 0 },
+    { id: 'which-edition.montana', type: 'pick', prompt: 'Montana’s adopted NEC (Dec 2026):', options: ['2020', '2023', '2017', '2026'], correct: 1, explain: 'Montana adopted the 2023 NEC effective September 26, 2026.' },
     { id: 'which-edition.nfpa', type: 'pick', prompt: 'The NEC’s other name is…', options: ['NFPA 70', 'UL 508A', 'NEMA 1', 'OSHA 10'], correct: 0 },
     { id: 'which-edition.hours', type: 'pick', prompt: 'Apprentice hours between states…', options: ['Don’t transfer automatically', 'Always transfer', 'Never count', 'Are not tracked'], correct: 0 },
     { id: 'which-edition.word', type: 'type', prompt: 'The authority having jurisdiction is the … (3 letters)', answer: 'AHJ' },

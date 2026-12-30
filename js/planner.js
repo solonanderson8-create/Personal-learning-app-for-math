@@ -8,6 +8,12 @@ import { isDue } from './mastery.js';
 
 const passedOrBetter = (s) => s && (s.status === 'passed' || s.status === 'mastered');
 
+// Session storage lasts as long as the tab. Ignore yesterday's count and old undated counts.
+export function reviewsForDay(saved, day) {
+  const [date, count] = (saved || '').split(':');
+  return date === day && /^\d+$/.test(count) ? Number(count) : 0;
+}
+
 // A chapter is unlocked when every earlier chapter that has lessons has had its test passed.
 export function unlockedChapters(chapters, tests) {
   const open = new Set();

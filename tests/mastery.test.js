@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../js/mastery.js';
 import { SETTINGS } from '../js/settings.js';
-import { nextStep, unlockedChapters, testReady } from '../js/planner.js';
+import { nextStep, unlockedChapters, testReady, reviewsForDay } from '../js/planner.js';
 import { prepare } from '../js/cards.js';
 
 const D = '2026-12-17';
@@ -86,6 +86,21 @@ test('planner: due reviews first, capped per visit', () => {
   assert.deepEqual(nextStep(s), { kind: 'review', skills: ['a', 'b'] });
   assert.deepEqual(nextStep({ ...s, reviewsThisVisit: SETTINGS.reviewCapPerSession - 1 }), { kind: 'review', skills: ['a'] });
   assert.equal(nextStep({ ...s, reviewsThisVisit: SETTINGS.reviewCapPerSession }).kind, 'test');
+});
+
+test('planner: a tab capped at five reviews gets a fresh allowance at local midnight', () => {
+  const last = M.today(new Date(2026, 11, 31, 23, 59));
+  const next = M.today(new Date(2027, 0, 1, 0, 0));
+  const saved = `${last}:5`;
+  const sections = Array.from({ length: 6 }, (_, i) => ({ id: String(i), load: L }));
+  const skills = Object.fromEntries(sections.map(({ id }) => [id, passed(last)]));
+  const step = (day, count) => nextStep({ chapters: [{ id: 'c', sections }], progress: {}, skills, tests: {},
+    day, reviewsThisVisit: reviewsForDay(count, day) });
+  assert.equal(step(last, saved).kind, 'test');
+  assert.equal(step(next, saved).skills.length, 5);
+  assert.equal(step(next, `${next}:1`).skills.length, 4);
+  assert.equal(step(next, '5').skills.length, 5);
+  assert.equal(step(next, null).skills.length, 5);
 });
 
 test('cards: pick and exact-spelling type checks', () => {

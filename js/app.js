@@ -11,7 +11,7 @@ import * as progress from './progress.js';
 import { playSection } from './lesson.js';
 import * as store from './store.js';
 import * as M from './mastery.js';
-import { nextStep, unlockedChapters, testReady } from './planner.js';
+import { nextStep, unlockedChapters, testReady, reviewsForDay } from './planner.js';
 import { runPractice, runReview, runTest } from './cardplayer.js';
 import { renderReference } from './reference.js';
 
@@ -37,9 +37,11 @@ if (!canSpeak() && !localStorage.getItem('ll.noVoiceTold')) {
 
 // --- Saved state helpers ---------------------------------------------------
 const day = () => M.today();
-const plan = () => nextStep({
+const visitKey = 'll.reviewsThisVisit';
+const reviewsToday = (date) => reviewsForDay(sessionStorage.getItem(visitKey), date);
+const plan = (date = day()) => nextStep({
   chapters: course.chapters, progress: progress.getAll(), skills: store.skills(), tests: store.tests(),
-  day: day(), reviewsThisVisit: Number(sessionStorage.getItem('ll.reviewsThisVisit') || 0),
+  day: date, reviewsThisVisit: reviewsToday(date),
 });
 const shortDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
@@ -55,7 +57,9 @@ function prereqOf(id) {
   const meta = findSection(id);
   const list = meta.chapter.sections.filter((s) => s.load);
   const i = list.findIndex((s) => s.id === id);
-  return i > 0 ? { id: list[i - 1].id, title: list[i - 1].title } : null;
+  if (i <= 0) return null;
+  const previous = list[i - 1];
+  return { id: previous.id, title: previous.title, done: progress.get(previous.id).done };
 }
 
 const needsPractice = (id) => progress.get(id).done && (!store.skills()[id] || store.skills()[id].status === 'learning');
@@ -120,9 +124,23 @@ function backup() {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+let homeDay;
+let midnightTimer;
+function refreshHomeDay() {
+  if (!document.hidden && homeDay !== day() && !busyHash() && !location.hash.startsWith('#/reference')) renderHome();
+}
+document.addEventListener('visibilitychange', refreshHomeDay);
+window.addEventListener('pageshow', refreshHomeDay);
+window.addEventListener('focus', refreshHomeDay);
+
 function renderHome() {
+  homeDay = day();
+  clearTimeout(midnightTimer);
+  const midnight = new Date();
+  midnight.setHours(24, 0, 0, 0);
+  midnightTimer = setTimeout(refreshHomeDay, midnight - Date.now());
   const user = currentUser();
-  const step = plan();
+  const step = plan(homeDay);
   const open = unlockedChapters(course.chapters, store.tests());
   const blocker = course.chapters.findIndex((ch) => !open.has(ch.id)) - 1; // index of the chapter whose test unlocks the rest
   const c = store.counts();
@@ -213,7 +231,7 @@ function after(result, id) {
 }
 
 async function renderPractice(id) {
-  if (!findSection(id)?.load || !needsPractice(id)) { location.hash = '#/'; return; }
+  if (!findSection(id)?.load || !progress.get(id).done) { location.hash = '#/'; return; }
   view.innerHTML = '<p class="loading">Loading…</p>';
   const d = await deck(id);
   const handle = { exit: null };
@@ -230,7 +248,7 @@ async function renderReview() {
   current.exit = runReview(view, items, {
     onExit: goHome,
     onDone: () => goHome(),
-    onReviewed: () => sessionStorage.setItem('ll.reviewsThisVisit', String(Number(sessionStorage.getItem('ll.reviewsThisVisit') || 0) + 1)),
+    onReviewed: (date = day()) => sessionStorage.setItem(visitKey, `${date}:${reviewsToday(date) + 1}`),
   });
 }
 

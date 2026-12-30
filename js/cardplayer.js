@@ -48,9 +48,8 @@ function makeScreen(host, onExit) {
     onExit();
   }
 
-  // Shows one card and waits for the answer and a tap on Continue.
-  // Resolves { right, input, ms }. Throws Stopped if ✕ was pressed.
-  function ask(q, { mode, label, step, total }) {
+  // Grade on submit. Continue only releases the already-saved result to the next screen.
+  function ask(q, { mode, label, step, total }, grade) {
     return new Promise((resolve, reject) => {
       if (stopped) { reject(new Stopped()); return; }
       wake = () => reject(new Stopped());
@@ -72,11 +71,15 @@ function makeScreen(host, onExit) {
       speakText = () => plain(q.prompt) + (q.options ? ` ${q.options.map((o, i) => `Option ${i + 1}: ${o.text}.`).join(' ')}` : '');
 
       const area = page.querySelector('.answer-area');
+      let answered = false;
       const finish = (input, result) => {
+        if (answered || stopped) return;
+        answered = true;
         const right = !!result.ok;
         const ms = Math.round(performance.now() - started);
-        store.record({ skill: q.skill, card: q.id, mode, prompt: plain(q.prompt), answer: String(input), right, ms });
-        showResult(q, mode, right, result, () => resolve({ right, input, ms }));
+        const attempt = store.record({ skill: q.skill, card: q.id, mode, prompt: plain(q.prompt), answer: String(input), right, ms });
+        const outcome = grade(attempt);
+        showResult(q, mode, right, result, () => resolve(outcome));
       };
 
       if (q.kind === 'pick') {
@@ -194,33 +197,42 @@ function launch(host, onExit, body) {
 // --- Practice: one section until passed ---------------------------------------
 export function runPractice(host, { skill, title, cards, prereq }, { onExit, onDone }) {
   return launch(host, onExit, async (ui) => {
-  const recent = [];
+    const recent = [];
+    // For a passed section, keep the drill streak in this run, not in mastery.
+    let extra = null;
+    function practiceState() {
+      const saved = store.skills()[skill] || M.learning();
+      if (saved.status !== 'learning') extra ??= M.learning();
+      return extra || saved;
+    }
     for (;;) {
-      const day = M.today();
-      const state = store.skills()[skill] || M.learning();
+      const state = practiceState();
       const card = pickCard(cards, recent);
       recent.unshift(card.id); recent.length = Math.min(recent.length, 2);
-      const label = `Practice: ${title} — ${state.streak} of ${SETTINGS.passStreak} in a row`;
-      const { right } = await ui.ask(prepare(card, skill), { mode: 'practice', label });
-      const { state: next, event } = M.practice(state, right, day);
-      store.saveSkill(skill, next);
+      const label = `${extra ? 'Extra practice' : 'Practice'}: ${title} — ${state.streak} of ${SETTINGS.passStreak} in a row`;
+      const event = await ui.ask(prepare(card, skill), { mode: 'practice', label }, ({ right, day }) => {
+        const result = M.practice(practiceState(), right, day);
+        if (extra) extra = result.state;
+        else store.saveSkill(skill, result.state);
+        return result.event;
+      });
       if (event === 'passed') {
         await ui.message({
-          title: `✓ Passed: ${title}`,
-          lines: [`${SETTINGS.passStreak} right in a row. Its first review is due in ${SETTINGS.reviewGapsDays[0]} day.`],
+          title: extra ? `✓ Extra practice complete: ${title}` : `✓ Passed: ${title}`,
+          lines: extra ? ['Your progress and review date are unchanged.']
+            : [`${SETTINGS.passStreak} right in a row. Its first review is due in ${SETTINGS.reviewGapsDays[0]} day.`],
           buttons: [{ label: 'Continue', value: 'next' }],
         });
-        ui.close(); onDone?.('passed'); return;
+        ui.close(); onDone?.(extra ? 'practised' : 'passed'); return;
       }
       if (event === 'hole') {
         if (prereq) {
-          store.saveSkill(prereq.id, { ...(store.skills()[prereq.id] || {}), ...M.learning() });
           const v = await ui.message({
             title: 'This one is tough right now.',
             lines: [`It builds on **${prereq.title}**. Let’s strengthen that first, then come back.`],
-            buttons: [{ label: `Practise ${prereq.title}`, value: 'prereq' }, { label: 'Keep going here', value: 'stay' }],
+            buttons: [{ label: `${prereq.done ? 'Practise' : 'Learn'} ${prereq.title}`, value: 'prereq' }, { label: 'Keep going here', value: 'stay' }],
           });
-          if (v === 'prereq') { ui.close(); onDone?.('prereq', prereq.id); return; }
+          if (v === 'prereq') { ui.close(); onDone?.(prereq.done ? 'prereq' : 'lesson', prereq.id); return; }
         } else {
           const v = await ui.message({
             title: 'This one is tough right now.',
@@ -234,25 +246,36 @@ export function runPractice(host, { skill, title, cards, prereq }, { onExit, onD
   });
 }
 
+// A missing first card means we already logged a review miss before leaving.
+async function askRound(ui, first, { skill, cards }, options, avoid, grade, onMiss) {
+  const retry = options.mode === 'review' || SETTINGS.testSecondChance;
+  const right = first && await ui.ask(prepare(first, skill), options, (attempt) => {
+    if (attempt.right || !retry) grade(attempt.right ? 'right' : 'fail', attempt.day);
+    else onMiss?.(first.id);
+    return attempt.right;
+  });
+  if (!right && retry) {
+    const second = pickCard(cards, avoid);
+    await ui.ask(prepare(second, skill), { ...options, label: `${options.label} — second chance` },
+      (attempt) => grade(attempt.right ? 'second' : 'fail', attempt.day));
+  }
+}
+
 // --- Review: one card per due section, second chance on a miss -------------------
 export function runReview(host, items, { onExit, onDone, onReviewed }) {
   return launch(host, onExit, async (ui) => {
-  const results = [];
+    const results = [];
     for (let i = 0; i < items.length; i++) {
       const { skill, title, cards } = items[i];
-      const day = M.today();
-      const first = pickCard(cards);
+      const pending = store.skills()[skill].pendingReviewCard;
+      const first = pending ? null : pickCard(cards);
       const label = `Review: ${title}`;
-      let outcome = 'right';
-      const a = await ui.ask(prepare(first, skill), { mode: 'review', label, step: i + 1, total: items.length });
-      if (!a.right) {
-        const second = pickCard(cards, [first.id]);
-        const b = await ui.ask(prepare(second, skill), { mode: 'review', label: `${label} — second chance`, step: i + 1, total: items.length });
-        outcome = b.right ? 'second' : 'fail';
-      }
-      store.saveSkill(skill, M.review(store.skills()[skill], outcome, day));
-      onReviewed?.();
-      results.push({ title, outcome });
+      const options = { mode: 'review', label, step: i + 1, total: items.length };
+      await askRound(ui, first, items[i], options, [pending || first.id], (outcome, day) => {
+        store.saveSkill(skill, M.review(store.skills()[skill], outcome, day));
+        onReviewed?.(day);
+        results.push({ title, outcome });
+      }, (id) => store.saveSkill(skill, { ...store.skills()[skill], pendingReviewCard: id }));
     }
     const back = results.filter((r) => r.outcome === 'fail').map((r) => r.title);
     await ui.message({
@@ -270,10 +293,10 @@ export function runReview(host, items, { onExit, onDone, onReviewed }) {
 // --- Chapter test --------------------------------------------------------------
 export function runTest(host, { chapterId, chapterTitle, nextTitle, sections }, { onExit, onDone }) {
   return launch(host, onExit, async (ui) => {
-  // Pick distinct cards from each section, then mix them all up.
-  const plan = shuffled(sections.flatMap((s) => shuffled(s.cards).slice(0, SETTINGS.testCardsPerSection).map((card) => ({ card, s }))));
-  const allowedFails = Math.floor(plan.length * (1 - SETTINGS.testPassShare));
-  let fails = 0;
+    // Pick distinct cards from each section, then mix them all up.
+    const plan = shuffled(sections.flatMap((s) => shuffled(s.cards).slice(0, SETTINGS.testCardsPerSection).map((card) => ({ card, s }))));
+    const allowedFails = Math.floor(plan.length * (1 - SETTINGS.testPassShare));
+    let fails = 0;
     await ui.message({
       title: `Chapter test: ${chapterTitle}`,
       lines: [`${plan.length} questions from every section. No hints.`, 'Miss one, and you get one more on the same idea. Miss that too, and the test stops.'],
@@ -281,19 +304,17 @@ export function runTest(host, { chapterId, chapterTitle, nextTitle, sections }, 
     });
     for (let i = 0; i < plan.length; i++) {
       const { card, s } = plan[i];
-      const label = `Chapter test`;
-      const a = await ui.ask(prepare(card, s.skill), { mode: 'test', label, step: i + 1, total: plan.length });
-      if (a.right) continue;
-      if (SETTINGS.testSecondChance) {
-        const used = plan.filter((p) => p.s.skill === s.skill).map((p) => p.card.id);
-        const second = pickCard(s.cards, used);
-        const b = await ui.ask(prepare(second, s.skill), { mode: 'test', label: `${label} — second chance`, step: i + 1, total: plan.length });
-        if (b.right) continue;
-      }
-      fails += 1;
-      store.saveSkill(s.skill, M.failedTest());
+      const options = { mode: 'test', label: 'Chapter test', step: i + 1, total: plan.length };
+      const used = plan.filter((p) => p.s.skill === s.skill).map((p) => p.card.id);
+      await askRound(ui, card, s, options, used, (outcome, day) => {
+        if (outcome === 'fail') {
+          fails += 1;
+          store.saveSkill(s.skill, M.failedTest());
+        }
+        if (fails > allowedFails) store.saveTest(chapterId, { passed: false, day, weak: s.skill });
+        else if (i === plan.length - 1) store.saveTest(chapterId, { passed: true, day });
+      });
       if (fails > allowedFails) {
-        store.saveTest(chapterId, { passed: false, day: M.today(), weak: s.skill });
         await ui.message({
           title: 'Test stopped.',
           lines: [`**${s.title}** needs more practice. Pass it again, then retake the test.`, 'Nothing is lost: everything else you passed stays passed.'],
@@ -302,7 +323,6 @@ export function runTest(host, { chapterId, chapterTitle, nextTitle, sections }, 
         ui.close(); onDone?.('failed', s.skill); return;
       }
     }
-    store.saveTest(chapterId, { passed: true, day: M.today() });
     await ui.message({
       title: `✓ Chapter test passed: ${chapterTitle}`,
       lines: [nextTitle ? `**${nextTitle}** is now unlocked.` : 'Every chapter so far is unlocked.', 'Your sections keep coming back for reviews, so it all stays fresh.'],

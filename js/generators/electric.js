@@ -211,11 +211,11 @@ Object.assign(generators, {
       steps: ['12 inches = 1 foot, so divide by 12', `${inches} ÷ 12`, `= ${ft}`],
     };
   },
-  // general lighting load for a house: 3 VA per square foot
+  // 2023 NEC example: general lighting load for a house, 3 VA per square foot.
   'lighting-va': (rand = Math.random) => {
     const sq = 100 * between(8, 40, rand);
     return {
-      prompt: `A house is ${num(sq)} square feet. The general lighting load is **3 volt-amps per square foot**. How many **volt-amps**?`,
+      prompt: `2023 NEC example: a house is ${num(sq)} square feet. Use **3 volt-amps per square foot** for general lighting. How many **volt-amps**?`,
       answer: sq * 3, unit: 'VA',
       steps: ['load = square feet × 3', `${num(sq)} × 3`, `= ${num(sq * 3)}`],
     };
